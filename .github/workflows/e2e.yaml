@@ -53,7 +53,7 @@ jobs:
           exit 1
 
       - name: Run e2e tests
-        uses: cypress-io/github-action@v6
+        uses: cypress-io/github-action@v7
         with:
           browser: chrome
 
