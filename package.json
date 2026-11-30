@@ -84,7 +84,7 @@
     "@cypress/code-coverage": "^4.0.3",
     "@eslint/js": "^9.39.1",
     "@types/leaflet": "^1.9.12",
-    "cypress": "^15.21.0",
+    "cypress": "^15.21.2",
     "eslint": "^9.39.1",
     "eslint-config-prettier": "^9.1.0",
     "eslint-plugin-cypress": "^6.4.4",
@@ -99,6 +99,6 @@
     "typescript-eslint": "^8.67.0"
   },
   "allowScripts": {
-    "cypress@15.21.1": true
+    "cypress@15.21.2": true
   }
 }
