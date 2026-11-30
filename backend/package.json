@@ -61,5 +61,10 @@
     "md5": "^2.3.0",
     "nodemailer": "^10.6.1",
     "typescript": "^5.9.3"
+  },
+  "allowScripts": {
+    "@prisma/client@5.22.0": true,
+    "@prisma/engines@5.22.0": true,
+    "prisma@5.22.0": true
   }
 }
