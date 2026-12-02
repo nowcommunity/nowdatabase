@@ -92,8 +92,8 @@ export const applyDefaultSpeciesOrdering = <T extends MRT_RowData>(
 
   return [...rows].sort((leftRow, rightRow) => {
     for (const field of fields) {
-      const left = normalizeSortValue(getNestedValue(leftRow as MRT_RowData, field))
-      const right = normalizeSortValue(getNestedValue(rightRow as MRT_RowData, field))
+      const left = normalizeSortValue(getNestedValue(leftRow, field))
+      const right = normalizeSortValue(getNestedValue(rightRow, field))
 
       const compared = left.localeCompare(right)
       if (compared !== 0) {
@@ -120,7 +120,7 @@ type DetailTabTableReadSelectProps<T extends MRT_RowData> = {
   selectorFn?: (id: T) => void
   tableRowAction?: (row: T) => void
   url?: string
-  clickableRows?: boolean
+  navigateOnRowClick?: boolean
   enableColumnFilterModes?: boolean
   paginationPlacement?: 'top' | 'bottom' | 'both'
   tableContainerMaxHeight?: string | number
@@ -168,7 +168,7 @@ export const DetailTabTable = <T extends MRT_RowData>(props: DetailTabTableProps
     tableRowAction,
     url,
     checkRowRestriction,
-    clickableRows,
+    navigateOnRowClick,
     enableColumnFilterModes,
     paginationPlacement,
     isError,
@@ -196,9 +196,10 @@ export const DetailTabTable = <T extends MRT_RowData>(props: DetailTabTableProps
       tableRowAction={tableRowAction}
       url={url}
       checkRowRestriction={checkRowRestriction}
-      clickableRows={clickableRows}
+      navigateOnRowClick={navigateOnRowClick}
       showContactButton={false}
       showNewButton={false}
+      updateDocumentTitle={false}
       enableColumnFilterModes={enableColumnFilterModes}
       paginationPlacement={paginationPlacement}
       isError={isError}

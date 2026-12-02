@@ -1,13 +1,15 @@
-import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import istanbul from 'vite-plugin-istanbul'
 import path from 'path'
+import { fileURLToPath } from 'url'
+import { defineConfig } from 'vite'
+import istanbul from 'vite-plugin-istanbul'
 
 const parsePort = (value?: string) => {
   const numericValue = Number(value)
   return Number.isFinite(numericValue) && numericValue > 0 ? numericValue : undefined
 }
 
+const rootDirectory = path.dirname(fileURLToPath(import.meta.url))
 const serverPort = parsePort(process.env.VITE_SERVER_PORT) ?? parsePort(process.env.PORT) ?? 5173
 const hmrPort = parsePort(process.env.VITE_HMR_PORT) ?? serverPort
 
@@ -21,11 +23,11 @@ export default defineConfig({
   ],
   resolve: {
     alias: [
-      { find: '@components/Table', replacement: path.resolve(__dirname, './src/components/table') },
-      { find: '@', replacement: path.resolve(__dirname, './src/') },
-      { find: '@components', replacement: path.resolve(__dirname, './src/components') },
-      { find: '@util', replacement: path.resolve(__dirname, './src/util') },
-      { find: '@backend', replacement: path.resolve(__dirname, '../src/') },
+      { find: '@components/Table', replacement: path.resolve(rootDirectory, './src/components/table') },
+      { find: '@', replacement: path.resolve(rootDirectory, './src/') },
+      { find: '@components', replacement: path.resolve(rootDirectory, './src/components') },
+      { find: '@util', replacement: path.resolve(rootDirectory, './src/util') },
+      { find: '@backend', replacement: path.resolve(rootDirectory, '../src/') },
     ],
   },
   build: {

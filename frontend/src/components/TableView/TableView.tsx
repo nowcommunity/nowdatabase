@@ -144,7 +144,7 @@ const applyColumnFilterModeDefaults = <T extends MRT_RowData>(
       columnFilterFns[columnId] = 'equals'
       return {
         ...column,
-        filterFn: typeof column.filterFn === 'function' ? column.filterFn : column.filterFn ?? 'equals',
+        filterFn: typeof column.filterFn === 'function' ? column.filterFn : (column.filterFn ?? 'equals'),
         enableColumnFilterModes: false,
         columnFilterModeOptions: ['equals'],
       }
@@ -154,7 +154,7 @@ const applyColumnFilterModeDefaults = <T extends MRT_RowData>(
       columnFilterFns[columnId] = 'equals'
       return {
         ...column,
-        filterFn: typeof column.filterFn === 'function' ? column.filterFn : column.filterFn ?? 'equals',
+        filterFn: typeof column.filterFn === 'function' ? column.filterFn : (column.filterFn ?? 'equals'),
         enableColumnFilterModes: false,
         columnFilterModeOptions: ['equals'],
       }
@@ -201,9 +201,10 @@ export const TableView = <T extends MRT_RowData>({
   kmlExport,
   svgExport,
   isCrossSearchTable,
-  clickableRows = true,
+  navigateOnRowClick = true,
   showContactButton = true,
   showNewButton = true,
+  updateDocumentTitle = true,
   enableColumnFilterModes,
   serverSidePagination,
   isFetching,
@@ -231,9 +232,10 @@ export const TableView = <T extends MRT_RowData>({
   kmlExport?: (table: MRT_TableInstance<T>) => void | Promise<void>
   svgExport?: (table: MRT_TableInstance<T>) => void | Promise<void>
   isCrossSearchTable?: boolean
-  clickableRows?: boolean
+  navigateOnRowClick?: boolean
   showContactButton?: boolean
   showNewButton?: boolean
+  updateDocumentTitle?: boolean
   enableColumnFilterModes?: boolean
   serverSidePagination?: boolean
   isFetching: boolean
@@ -281,6 +283,13 @@ export const TableView = <T extends MRT_RowData>({
   )
 
   const allowColumnFilterModes = (enableColumnFilterModes ?? true) && !serverSidePagination
+
+  useEffect(() => {
+    if (updateDocumentTitle) {
+      document.title = title
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => {
     if (!serverSidePagination) return
@@ -502,9 +511,6 @@ export const TableView = <T extends MRT_RowData>({
 
     return defaultState
   }
-  if (title) {
-    document.title = `${title}`
-  }
 
   const resolveDetailPath = (row: T) => {
     if (getDetailPath) return getDetailPath(row)
@@ -512,7 +518,7 @@ export const TableView = <T extends MRT_RowData>({
   }
 
   const muiTableBodyRowProps = ({ row }: { row: MRT_Row<T> }) => {
-    const clickSelectsRow = Boolean(selectorFn) && !clickableRows
+    const clickSelectsRow = Boolean(selectorFn) && !navigateOnRowClick
 
     return {
       'data-cy': `table-row-${String(row.original[idFieldName])}`,
@@ -529,7 +535,7 @@ export const TableView = <T extends MRT_RowData>({
         })
       },
       sx: {
-        cursor: clickSelectsRow || clickableRows ? 'pointer' : undefined,
+        cursor: clickSelectsRow || navigateOnRowClick ? 'pointer' : undefined,
       },
     }
   }
@@ -583,7 +589,7 @@ export const TableView = <T extends MRT_RowData>({
         },
         `table-cell-${toDataCyPart(cell.column.id)}`
       ),
-    muiTableBodyRowProps: clickableRows || selectorFn ? muiTableBodyRowProps : undefined,
+    muiTableBodyRowProps: navigateOnRowClick || selectorFn ? muiTableBodyRowProps : undefined,
     muiTableContainerProps: tableContainerMaxHeight
       ? {
           sx: {
@@ -636,7 +642,7 @@ export const TableView = <T extends MRT_RowData>({
       const showSynonymAction = Boolean(tableRowAction && row.original.has_synonym)
       const showNoLocalityIndicator = Boolean(row.original.has_no_locality)
       const showRestrictionIndicator = Boolean(checkRowRestriction && checkRowRestriction(row.original))
-      const showBaseAction = Boolean(selectorFn) || !clickableRows
+      const showBaseAction = Boolean(selectorFn) || !navigateOnRowClick
 
       return (
         <Box className="row-actions-column">
