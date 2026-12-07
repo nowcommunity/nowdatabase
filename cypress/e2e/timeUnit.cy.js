@@ -2,6 +2,7 @@ const buildTimeUnitName = (base = 'Testing Time Unit Creation') =>
   `${base} ${Date.now()}-${Math.floor(Math.random() * 1e6)}`
 
 before('Reset database', () => {
+  cy.checkAppHealth()
   cy.resetDatabase()
 })
 

@@ -2,6 +2,7 @@
 
 describe('Update log navigation', () => {
   before('Reset database', () => {
+    cy.checkAppHealth()
     cy.resetDatabase()
   })
 

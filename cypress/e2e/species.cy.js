@@ -1,4 +1,5 @@
 before('Reset database once for all tests', () => {
+  cy.checkAppHealth()
   cy.resetDatabase()
 })
 

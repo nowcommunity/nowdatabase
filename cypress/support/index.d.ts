@@ -6,6 +6,7 @@ declare namespace Cypress {
     loginAsDeleteCoordinator(): Chainable<void>
     deleteTargets(): Chainable<DeleteTarget[]>
     pageForbidden(url: string): Chainable<void>
+    checkAppHealth(): Chainable<null>
     resetDatabase(): Chainable<void>
     addReferenceAndSave(): Chainable<void>
     clearNewSpeciesForm(): Chainable<void>
