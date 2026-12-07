@@ -32,6 +32,7 @@ const createPageContextValue = (overrides: Partial<TestPageContext> = {}): TestP
   setPreviousTableUrls: () => {},
   createTitle: () => '',
   createSubtitle: () => '',
+  createDocumentTitle: () => '',
   editRights: {},
   sqlLimit: 25,
   sqlOffset: 0,

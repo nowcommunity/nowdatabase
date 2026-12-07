@@ -57,6 +57,7 @@ const fillCreateMuseumModal = ({ code, institution, city, country, altName, stat
 let seedMuseum = { code: 'AM', institution: 'Australian Museum' }
 
 before(() => {
+  cy.checkAppHealth()
   cy.resetDatabase()
   cy.loginWithSession('testSu')
   const code = buildMuseumCode('CYM')

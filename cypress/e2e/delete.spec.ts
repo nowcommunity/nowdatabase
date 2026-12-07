@@ -21,6 +21,7 @@ const createRegion = (regionTarget: DeleteTarget, name: string) => {
 
 describe('Delete flow', () => {
   before('Wait for database and reset', () => {
+    cy.checkAppHealth()
     cy.resetDatabase()
   })
 

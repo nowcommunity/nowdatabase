@@ -24,15 +24,12 @@
 // -- This will overwrite an existing command --
 // Cypress.Commands.overwrite('visit', (originalFn, url, options) => { ... })
 
-Cypress.Commands.overwrite('visit', (originalFn, url, options) => {
+
+Cypress.Commands.add('checkAppHealth', () => {
   const baseUrl = Cypress.config('baseUrl')
   const appWaitTimeoutMs = Number(Cypress.expose('appWaitTimeoutMs') ?? 60000)
 
-  return cy
-    .task('waitForAppHealthy', { url: baseUrl }, { timeout: appWaitTimeoutMs })
-    .then({ timeout: appWaitTimeoutMs }, () => {
-      return originalFn(url, options)
-    })
+  return cy.task('waitForAppHealthy', { url: baseUrl }, { timeout: appWaitTimeoutMs })
 })
 
 Cypress.Commands.add('login', username => {

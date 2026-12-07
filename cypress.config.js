@@ -149,7 +149,7 @@ module.exports = defineConfig({
     specPattern: ['cypress/e2e/**/*.cy.{js,jsx,ts,tsx}', 'cypress/e2e/**/*.spec.{js,jsx,ts,tsx}'],
     // Performance optimizations
     experimentalMemoryManagement: true,
-    numTestsKeptInMemory: 20,
+    numTestsKeptInMemory: 0, // increasing this should not affect runtimes, but it does seem to increase memory usage significantly in some cases
     defaultCommandTimeout: 8000,
     requestTimeout: 8000,
     responseTimeout: 8000,

@@ -28,6 +28,7 @@ const doesNotHaveStagingMode = viewUrl => {
 }
 
 before('Reset database', () => {
+  cy.checkAppHealth()
   cy.resetDatabase()
 })
 
