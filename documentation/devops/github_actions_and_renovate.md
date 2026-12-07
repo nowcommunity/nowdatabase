@@ -21,3 +21,10 @@ And the following are run on only merges to main:
     both of them. If the triggering event happens to be a release, a production package is made.
 - `phpmyadmin.yaml`
   - Builds the patched phpMyAdmin image and creates a Github package
+
+
+### Renovate
+
+This project also uses [Renovate](https://docs.renovatebot.com/) to automatically open PRs when updates to packages are available. These PRs are NOT merged automatically, and should always be reviewed/manually tested before merging.
+
+The project currently uses the recommended config options from Renovate. This can be changed by modifying the renovate.json file in the project root. See [Renovate configuration overview](https://docs.renovatebot.com/config-overview/) for an overview and [Configuration Options](https://docs.renovatebot.com/configuration-options/) for all config options. For example, if Renovate opens too many PRs, it can be configured to only open 1 PR per day, only open PRs during spesific weekdays, or only have a total of 5 PRs open at once.
