@@ -55,6 +55,10 @@
   - Runs all unit tests defined in `backend/src/unit-tests` and `frontend/src/tests`
   - Doesn't require containers running
   - Executed locally
+- `test:unit:all`
+  - Same as `test:unit`, but also runs every unit test in `frontend`, not only the ones inside `src/tests`
+  - All backend unit tests are inside `backend/src/unit-tests`, so nothing is changed there
+  - This command can potentially be removed later if we either move all frontend unit tests under a single folder, or simply make `test:unit` run every test
 - `test:{api,e2e}:windows`
   - Executes api or e2e command with (supposed) Windows support
   - Not actually tested on Windows: "should work"
