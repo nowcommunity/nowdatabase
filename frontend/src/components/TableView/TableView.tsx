@@ -776,16 +776,16 @@ export const TableView = <T extends MRT_RowData>({
       // temporary hack to make DetailBrowser work for Occurrences (since they do not have a single ID field)
       ids = serverSidePagination
         ? (data ?? []).map(row => `${row.lid_now_loc}/${row.species_id_com_species}`)
-        : table.getPrePaginationRowModel().rows.map(row => `${row.lid_now_loc}/${row.species_id_com_species as number}`)
+        : table.getPaginationRowModel().rows.map(row => `${row.lid_now_loc}/${row.species_id_com_species as number}`)
     } else {
       ids = serverSidePagination
         ? (data ?? []).map(row => String(row[idFieldName]))
-        : table.getPrePaginationRowModel().rows.map(row => String(row.original[idFieldName]))
+        : table.getPaginationRowModel().rows.map(row => String(row.original[idFieldName]))
     }
     setIdList(ids)
     // Don't put setIdList in the dependency array: it will cause re-render loop.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, columnFilters, sorting, serverSidePagination, idFieldName])
+  }, [data, columnFilters, sorting, pagination, serverSidePagination, idFieldName])
 
   useEffect(() => {
     if (!serverSidePagination) return
