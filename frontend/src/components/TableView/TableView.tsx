@@ -771,14 +771,27 @@ export const TableView = <T extends MRT_RowData>({
     if (selectorFn) {
       return
     }
-    setIdList(table.getPrePaginationRowModel().rows.map(row => row.original[idFieldName] as string))
-    if (serverSidePagination) {
-      // resets pagination when filters or sorting change
-      setPagination(currentPagination => ({ ...currentPagination, pageIndex: 0 }))
+    let ids: string[]
+    if (isCrossSearchTable) {
+      // temporary hack to make DetailBrowser work for Occurrences (since they do not have a single ID field)
+      ids = serverSidePagination
+        ? (data ?? []).map(row => `${row.lid_now_loc}/${row.species_id_com_species}`)
+        : table.getPaginationRowModel().rows.map(row => `${row.lid_now_loc}/${row.species_id_com_species as number}`)
+    } else {
+      ids = serverSidePagination
+        ? (data ?? []).map(row => String(row[idFieldName]))
+        : table.getPaginationRowModel().rows.map(row => String(row.original[idFieldName]))
     }
+    setIdList(ids)
     // Don't put setIdList in the dependency array: it will cause re-render loop.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [columnFilters, sorting])
+  }, [data, columnFilters, sorting, pagination, serverSidePagination, idFieldName])
+
+  useEffect(() => {
+    if (!serverSidePagination) return
+    // resets pagination when filters or sorting change
+    setPagination(currentPagination => ({ ...currentPagination, pageIndex: 0 }))
+  }, [columnFilters, sorting, serverSidePagination])
 
   if (isError) {
     const severity = errorStatus === 401 || errorStatus === 403 ? 'warning' : 'error'

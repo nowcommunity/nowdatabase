@@ -18,11 +18,12 @@ type CapturedTableOptions = {
   }
 }
 
+let mockPrePaginationRows: Array<{ original: { id: string; name: string } }> = []
 let lastMaterialReactTableOptions: CapturedTableOptions | null = null
 
 jest.mock('material-react-table', () => {
   const table = {
-    getPrePaginationRowModel: () => ({ rows: [] }),
+    getPrePaginationRowModel: () => ({ rows: mockPrePaginationRows }),
   }
   return {
     useMaterialReactTable: (options: CapturedTableOptions) => {
@@ -86,6 +87,7 @@ describe('TableView table help integration', () => {
     window.sessionStorage.clear()
     window.localStorage.clear()
     lastMaterialReactTableOptions = null
+    mockPrePaginationRows = []
     mockUsePageContext.mockReturnValue({
       editRights: {},
       idList: [],
@@ -113,6 +115,73 @@ describe('TableView table help integration', () => {
       initials: null,
       localities: [],
       isFirstLogin: undefined,
+    })
+  })
+
+  it('sets server-paginated ids from the returned data rows', async () => {
+    const setIdList = jest.fn()
+    mockUsePageContext.mockReturnValue({
+      editRights: {},
+      idList: [],
+      idFieldName: 'id',
+      viewName: 'test',
+      previousTableUrls: [],
+      createTitle: () => '',
+      createSubtitle: () => '',
+      sqlLimit: 25,
+      sqlOffset: 0,
+      sqlColumnFilters: [],
+      sqlOrderBy: [],
+      setIdList,
+      setSqlLimit: jest.fn(),
+      setSqlOffset: jest.fn(),
+      setSqlColumnFilters: jest.fn(),
+      setSqlOrderBy: jest.fn(),
+      setPreviousTableUrls: jest.fn(),
+    })
+    mockPrePaginationRows = [{ original: { id: 'stale-row', name: 'Stale row' } }]
+
+    const renderTable = (data: TestRow[]) => (
+      <TableView<TestRow>
+        title="Test Table"
+        idFieldName="id"
+        columns={[{ header: 'Name', accessorKey: 'name' }]}
+        visibleColumns={{ name: true }}
+        data={data}
+        url="test"
+        isFetching={false}
+        serverSidePagination
+      />
+    )
+    const { rerender } = render(
+      renderTable([
+        { id: 'current-1', name: 'Current row 1', full_count: 4 },
+        { id: 'current-2', name: 'Current row 2', full_count: 4 },
+      ])
+    )
+
+    await waitFor(() => {
+      expect(setIdList).toHaveBeenLastCalledWith(['current-1', 'current-2'])
+    })
+
+    act(() => {
+      lastMaterialReactTableOptions?.onPaginationChange?.({ pageIndex: 1, pageSize: 25 })
+    })
+
+    await waitFor(() => {
+      expect(lastMaterialReactTableOptions?.state?.pagination?.pageIndex).toBe(1)
+    })
+
+    rerender(
+      renderTable([
+        { id: 'current-3', name: 'Current row 3', full_count: 4 },
+        { id: 'current-4', name: 'Current row 4', full_count: 4 },
+      ])
+    )
+
+    await waitFor(() => {
+      expect(setIdList).toHaveBeenLastCalledWith(['current-3', 'current-4'])
+      expect(lastMaterialReactTableOptions?.state?.pagination?.pageIndex).toBe(1)
     })
   })
 
