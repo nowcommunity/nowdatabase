@@ -99,6 +99,7 @@ export const DetailView = <T extends object>({
   isNew = false,
   isUserPage = false,
   isPersonPage = false,
+  isCrossSearchPage = false,
   taxonomy = false,
   hasStagingMode = false,
   deleteFunction,
@@ -118,6 +119,7 @@ export const DetailView = <T extends object>({
   isNew?: boolean
   isUserPage?: boolean
   isPersonPage?: boolean
+  isCrossSearchPage?: boolean
   taxonomy?: boolean
   hasStagingMode?: boolean
   deleteFunction?: () => Promise<void>
@@ -237,7 +239,7 @@ export const DetailView = <T extends object>({
         <UnsavedChangesTracker />
         {!isUserPage && (
           <Box>
-            <DetailBrowser<T> />
+            <DetailBrowser<T> isCrossSearch={isCrossSearchPage} />
           </Box>
         )}
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto' }}>

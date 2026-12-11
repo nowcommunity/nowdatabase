@@ -5,13 +5,23 @@ import { useDetailContext } from './Context/DetailContext'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { usePageContext } from '../Page'
 
-export const DetailBrowser = <T extends object>() => {
+export const DetailBrowser = <T extends object>({ isCrossSearch = false }: { isCrossSearch: boolean }) => {
   const { data, mode } = useDetailContext<T>()
   const navigate = useNavigate()
   const location = useLocation()
   const { idList, idFieldName, viewName, createTitle, createSubtitle } = usePageContext<T>()
   const idListExists = idList?.length > 0
-  const currentIndex = idList.indexOf((data as { [key: string]: string })[idFieldName])
+
+  let currentIndex = -1
+  if (isCrossSearch) {
+    // temporary hack to make DetailBrowser work for Occurrences (since they do not have a single ID field)
+    currentIndex = idList.indexOf(
+      `${String((data as { [key: string]: unknown })['lid'])}/${String((data as { [key: string]: unknown })['species_id'])}`
+    )
+  } else {
+    currentIndex = idList.indexOf(String((data as { [key: string]: unknown })[idFieldName]))
+  }
+
   const nextIndex = currentIndex + 1
   const previousIndex = currentIndex - 1
   const style = {
@@ -43,6 +53,25 @@ export const DetailBrowser = <T extends object>() => {
   }
   const search = location.search
 
+  let previousRoute = ''
+  let nextRoute = ''
+  if (idListExists && previousIndex >= 0) {
+    if (isCrossSearch) {
+      const previousIdParts = idList[previousIndex].split('/')
+      previousRoute = `/${viewName}/${encodeURIComponent(previousIdParts[0])}/${encodeURIComponent(previousIdParts[1])}${search}`
+    } else {
+      previousRoute = `/${viewName}/${encodeURIComponent(idList[previousIndex])}${search}`
+    }
+  }
+  if (idListExists && nextIndex < idList.length) {
+    if (isCrossSearch) {
+      const nextIdParts = idList[nextIndex].split('/')
+      nextRoute = `/${viewName}/${encodeURIComponent(nextIdParts[0])}/${encodeURIComponent(nextIdParts[1])}${search}`
+    } else {
+      nextRoute = `/${viewName}/${encodeURIComponent(idList[nextIndex])}${search}`
+    }
+  }
+
   return (
     <Box
       sx={{
@@ -59,14 +88,14 @@ export const DetailBrowser = <T extends object>() => {
       </Stack>
       {idListExists && mode.read && (
         <div>
-          {previousIndex >= 0 && (
-            <Button onClick={() => navigate(`/${viewName}/${encodeURIComponent(idList[previousIndex])}${search}`)}>
+          {previousRoute && (
+            <Button onClick={() => navigate(previousRoute)}>
               <ArrowBackIcon />
             </Button>
           )}
           {`${currentIndex + 1} of ${idList.length}`}
-          {nextIndex < idList.length && (
-            <Button onClick={() => navigate(`/${viewName}/${encodeURIComponent(idList[nextIndex])}${search}`)}>
+          {nextRoute && (
+            <Button onClick={() => navigate(nextRoute)}>
               <ArrowForwardIcon />
             </Button>
           )}
