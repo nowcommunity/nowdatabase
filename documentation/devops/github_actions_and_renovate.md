@@ -27,6 +27,12 @@ And the following are run on only merges to main:
 
 This project uses [Renovate](https://docs.renovatebot.com/) to automatically open pull requests when updates to packages are available. These PRs are NOT merged automatically, and should always be reviewed/manually tested before merging.
 
-The configuration for Renovate can be changed by modifying the [renovate.json](https://github.com/nowcommunity/nowdatabase/blob/49f3a1c5d04e5f15fc0ce98c608752d0c1a1f97f/renovate.json) file in the project root. The project currently uses the recommended config options from Renovate, except it also sets `minimumReleaseAgePackageManagerSync` to true, which makes Renovate respect the `min-release-age` settings inside the `.npmrc` files.
+The configuration for Renovate can be changed by modifying the [renovate.json](../../renovate.json) file in the project root. 
+
+The current Renovate config:
+- Sets `minimumReleaseAgePackageManagerSync` to true, which makes Renovate respect the `min-release-age` settings inside the `.npmrc` files
+- Sets `rebaseWhen` to `behind-base-branch`, which automatically rebases PRs made by Renovate whenever they are behind main
+- Sets `commitHourlyLimit` to 2, which limits the amount of commits Renovate can make in its PRs. This also includes rebases, so updates to main do not cause every Renovate PR to update simultaneously
+- Every other config is set to according to the [config:recommended](https://docs.renovatebot.com/presets-config/#configrecommended) preset.
 
 See [Renovate configuration overview](https://docs.renovatebot.com/config-overview/) for an overview and [Configuration Options](https://docs.renovatebot.com/configuration-options/) for all config options. For example, if Renovate opens too many PRs, it can be configured to only open 1 PR per day, only open PRs during specific weekdays, or only have a total of 5 PRs open at once.
