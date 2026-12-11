@@ -55,7 +55,7 @@ services:
 
   phpmyadmin:
     restart: always
-    image: phpmyadmin:5.2.1
+    image: phpmyadmin:5.2.3
     environment:
       PMA_ARBITRARY: 1
       PMA_HOST: db-anon
