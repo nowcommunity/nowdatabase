@@ -10,6 +10,8 @@ The new version is not deployed yet.
 
 ### Developer documentation
 
+This project uses Renovate to create automatic update PRs, see [the Renovate documentation file](documentation/devops/github_actions_and_renovate.md) for details.
+
 **Basic commands** :computer:
 
 - `npm run setup`
@@ -24,6 +26,8 @@ The new version is not deployed yet.
 - `npm run test:e2e`
   - Runs api-tests inside Docker
   - Requires frontend, backend and database to be running (start all with `npm run start:anon`)
+
+
 
 **Further documentation**
 
