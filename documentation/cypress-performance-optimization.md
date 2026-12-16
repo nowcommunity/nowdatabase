@@ -6,7 +6,8 @@
 
 **Problem**: Tests were calling `cy.resetDatabase()` in both `before` and `beforeEach` hooks, causing excessive database resets.
 
-**Solution**: 
+**Solution**:
+
 - Remove redundant database resets from `beforeEach` hooks
 - Use single database reset in `before` hook per test file
 - Implement `cy.resetDatabaseOnce()` helper for selective resets
@@ -17,7 +18,8 @@
 
 **Problem**: Each test was performing a full login flow, including form interactions and API calls.
 
-**Solution**: 
+**Solution**:
+
 - Implemented `cy.loginWithSession()` command using Cypress session caching
 - Validates session state to avoid unnecessary re-logins
 - Preserves authentication across tests within the same spec
@@ -27,8 +29,8 @@
 ### 3. Cypress Configuration Optimizations
 
 **Added Performance Settings**:
+
 ```javascript
-experimentalMemoryManagement: true,
 numTestsKeptInMemory: 0,
 defaultCommandTimeout: 8000,
 requestTimeout: 8000,
@@ -36,27 +38,30 @@ responseTimeout: 8000,
 ```
 
 **Benefits**:
+
 - Better memory management for long test runs
 - Faster timeouts reduce wait times for failed operations
 - Improved garbage collection
 
 ### 4. Test File Analysis Results
 
-| File | Original Size | Key Performance Issues | Optimization Applied |
-|------|---------------|------------------------|---------------------|
-| `locality.cy.js` | 641 lines | 3 database resets, repeated logins | Removed 2 redundant resets |
-| `timeUnit.cy.js` | 382 lines | 3 database resets in different suites | Removed 3 redundant resets |
-| `species.cy.js` | 266 lines | Multiple login calls | Added session caching |
+| File             | Original Size | Key Performance Issues                | Optimization Applied       |
+| ---------------- | ------------- | ------------------------------------- | -------------------------- |
+| `locality.cy.js` | 641 lines     | 3 database resets, repeated logins    | Removed 2 redundant resets |
+| `timeUnit.cy.js` | 382 lines     | 3 database resets in different suites | Removed 3 redundant resets |
+| `species.cy.js`  | 266 lines     | Multiple login calls                  | Added session caching      |
 
 ## New Commands Available
 
 ### `cy.loginWithSession(username)`
+
 ```javascript
 // Use this instead of cy.login() for better performance
 cy.loginWithSession('testSu')
 ```
 
 ### `cy.resetDatabaseOnce()`
+
 ```javascript
 // Only resets database once per test file
 cy.resetDatabaseOnce()
@@ -65,31 +70,41 @@ cy.resetDatabaseOnce()
 ## Migration Guidelines
 
 ### Before (Slow)
+
 ```javascript
 describe('Test Suite', () => {
   beforeEach('Reset database and login', () => {
     cy.resetDatabase()
     cy.login('testSu')
   })
-  
-  it('test 1', () => { /* ... */ })
-  it('test 2', () => { /* ... */ })
+
+  it('test 1', () => {
+    /* ... */
+  })
+  it('test 2', () => {
+    /* ... */
+  })
 })
 ```
 
 ### After (Fast)
+
 ```javascript
 describe('Test Suite', () => {
   before('Reset database once', () => {
     cy.resetDatabase()
   })
-  
+
   beforeEach('Login with session caching', () => {
     cy.loginWithSession('testSu')
   })
-  
-  it('test 1', () => { /* ... */ })
-  it('test 2', () => { /* ... */ })
+
+  it('test 1', () => {
+    /* ... */
+  })
+  it('test 2', () => {
+    /* ... */
+  })
 })
 ```
 
@@ -107,8 +122,9 @@ Based on the optimizations implemented:
 All Cypress test files have been successfully updated with the session-cached login pattern:
 
 ### Files Updated with `cy.loginWithSession()`:
+
 - ✅ [species.cy.js](cypress/e2e/species.cy.js) - 4 occurrences
-- ✅ [locality.cy.js](cypress/e2e/locality.cy.js) - 7 occurrences  
+- ✅ [locality.cy.js](cypress/e2e/locality.cy.js) - 7 occurrences
 - ✅ [timeUnit.cy.js](cypress/e2e/timeUnit.cy.js) - 3 occurrences
 - ✅ [person.cy.js](cypress/e2e/person.cy.js) - 5 occurrences
 - ✅ [reference.cy.js](cypress/e2e/reference.cy.js) - 3 occurrences
@@ -123,6 +139,7 @@ All Cypress test files have been successfully updated with the session-cached lo
 - ✅ [userPage.cy.js](cypress/e2e/userPage.cy.js) - 1 occurrence
 
 ### Files Intentionally Not Updated:
+
 - ⚠️ [login.cy.js](cypress/e2e/login.cy.js) - 4 occurrences kept as `cy.login()` since this file tests login functionality itself
 
 **Total Impact**: 41+ login optimizations across 14 test files
@@ -138,6 +155,7 @@ All Cypress test files have been successfully updated with the session-cached lo
 ## Parallel Execution Considerations
 
 For future optimization, consider:
+
 - Running multiple spec files in parallel (requires separate database instances)
 - Grouping tests by database requirements
 - Using Docker containers for true test isolation
@@ -145,6 +163,7 @@ For future optimization, consider:
 ## Monitoring and Validation
 
 To verify performance improvements:
+
 ```bash
 # Run a subset of tests and measure time
 time npx cypress run --spec "cypress/e2e/species.cy.js"
