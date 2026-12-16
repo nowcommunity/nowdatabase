@@ -3,5 +3,6 @@
   "extends": ["config:recommended"],
   "minimumReleaseAgePackageManagerSync": true,
   "rebaseWhen": "behind-base-branch",
-  "commitHourlyLimit": 2
+  "commitHourlyLimit": 2,
+  "prConcurrentLimit": 5
 }
