@@ -17,6 +17,10 @@ export type User = {
   initials: string
 }
 
+export type BackendError = {
+  data: { error: string }
+}
+
 export type ValidationErrors = {
   status: string
   data: ValidationErrorItem[]
