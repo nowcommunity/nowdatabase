@@ -17,7 +17,7 @@ export const emailLimiter = rateLimit({
   limit: 1,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { message: 'You have sent an email recently, please try again in a few seconds.' },
+  message: { error: 'You have sent an email recently, please try again in a few seconds.' },
 })
 
 const router = Router()
@@ -33,14 +33,14 @@ const transport =
 router.post('/', async (req: Request<object, object, { title: string; message: string }>, res) => {
   const { title, message } = req.body
   if (message?.length === 0 || title?.length === 0) {
-    return res.status(400).json({ message: 'Please define title and message.' })
+    return res.status(400).json({ error: 'Please define title and message.' })
   }
   if (!transport) {
     logger.info(`Would have sent email with following data: \n${JSON.stringify({ title, message }, null, 2)}`)
     return res.status(200).json()
   }
   if (!CONTACT_FROM_NAME || !CONTACT_FROM_EMAIL || !CONTACT_SMTP_HOST || !CONTACT_SMTP_PORT || !CONTACT_RECIPIENT) {
-    return res.status(500).json({ message: 'Server is missing configurations for sending emails.' })
+    return res.status(500).json({ error: 'Server is missing configurations for sending emails.' })
   }
   logger.info(`Sending email...`)
   await transport.sendMail({
