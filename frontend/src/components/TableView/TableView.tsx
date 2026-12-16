@@ -140,17 +140,7 @@ const applyColumnFilterModeDefaults = <T extends MRT_RowData>(
     const hasCustomFilterFn = typeof column.filterFn === 'function'
     const isRangeFilter = isRangeLikeFilterVariant(column.filterVariant)
 
-    if (columnId === idFieldId) {
-      columnFilterFns[columnId] = 'equals'
-      return {
-        ...column,
-        filterFn: typeof column.filterFn === 'function' ? column.filterFn : (column.filterFn ?? 'equals'),
-        enableColumnFilterModes: false,
-        columnFilterModeOptions: ['equals'],
-      }
-    }
-
-    if (isIdLikeColumnId(columnId)) {
+    if (columnId === idFieldId || isIdLikeColumnId(columnId)) {
       columnFilterFns[columnId] = 'equals'
       return {
         ...column,
@@ -168,7 +158,7 @@ const applyColumnFilterModeDefaults = <T extends MRT_RowData>(
       }
     }
 
-    columnFilterFns[columnId] = 'equals'
+    columnFilterFns[columnId] = 'contains'
     return {
       ...column,
       enableColumnFilterModes: true,
