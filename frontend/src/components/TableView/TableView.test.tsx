@@ -6,6 +6,12 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { usePageContext } from '../Page'
 import { TableView } from './TableView'
 
+/**
+ * Tests in this file use tables with serverSidePagination set to true, because that way we can easily read values from SqlColumnFilters, SqlOffset etc.
+ * These should be changed in the future to instead read the state of the created table directly,
+ * so we can have separate tests for normal tables and serverSidePagination tables.
+ */
+
 type CapturedTableOptions = {
   data?: Array<{ id: string; name: string }>
   onColumnFiltersChange?: (filters: Array<{ id: string; value: unknown }>) => void
@@ -185,7 +191,7 @@ describe('TableView table help integration', () => {
     })
   })
 
-  it('uses defaultSorting when URL sorting is explicitly empty', () => {
+  it('uses defaultSorting when URL sorting is explicitly empty', async () => {
     mockLocationSearch = '?&columnfilters=[]&sorting=[]&pagination={"pageIndex":0,"pageSize":25}'
 
     const setSqlOrderBy = jest.fn()
@@ -228,10 +234,13 @@ describe('TableView table help integration', () => {
         url="test"
         isFetching={false}
         defaultSorting={[{ id: 'name', desc: false }]}
+        serverSidePagination={true}
       />
     )
 
-    expect(setSqlOrderBy).toHaveBeenCalledWith([{ id: 'name', desc: false }])
+    await waitFor(() => {
+      expect(setSqlOrderBy).toHaveBeenCalledWith([{ id: 'name', desc: false }])
+    })
   })
 
   it('stores table state outside the URL and navigates with a short state id', async () => {
@@ -325,6 +334,7 @@ describe('TableView table help integration', () => {
         ]}
         url="test"
         isFetching={false}
+        serverSidePagination={true}
       />
     )
 
@@ -353,7 +363,7 @@ describe('TableView table help integration', () => {
         data={[{ id: '1', name: 'Alpha', full_count: 1 }]}
         url="test"
         isFetching={false}
-        serverSidePagination
+        serverSidePagination={true}
       />
     )
 
@@ -471,6 +481,7 @@ describe('TableView table help integration', () => {
         data={[]}
         url="test"
         isFetching={false}
+        serverSidePagination={true}
       />
     )
 
@@ -536,6 +547,7 @@ describe('TableView table help integration', () => {
         ]}
         url="test"
         isFetching={false}
+        serverSidePagination={true}
       />
     )
 
@@ -592,6 +604,7 @@ describe('TableView table help integration', () => {
         ]}
         url="test"
         isFetching={false}
+        serverSidePagination={true}
       />
     )
 
