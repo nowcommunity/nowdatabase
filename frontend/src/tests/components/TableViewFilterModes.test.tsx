@@ -74,7 +74,7 @@ const renderTable = (columns: React.ComponentProps<typeof TableView<Row>>['colum
 }
 
 describe('TableView filter modes', () => {
-  it('defaults to equals and exposes allowed filter modes for non-id columns', () => {
+  it('defaults to contains and exposes allowed filter modes for non-id columns', () => {
     renderTable([
       { accessorKey: 'rid', header: 'Id' },
       { accessorKey: 'title', header: 'Title' },
@@ -107,7 +107,7 @@ describe('TableView filter modes', () => {
     expect(yearColumn.columnFilterModeOptions).toEqual(null)
 
     expect(options.initialState?.columnFilterFns?.rid).toEqual('equals')
-    expect(options.initialState?.columnFilterFns?.title).toEqual('equals')
+    expect(options.initialState?.columnFilterFns?.title).toEqual('contains')
     expect(options.initialState?.columnFilterFns?.year).toBeUndefined()
   })
 
