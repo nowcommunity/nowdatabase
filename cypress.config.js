@@ -118,7 +118,6 @@ async function waitForHttpUrl(options = {}, env = {}) {
 }
 
 module.exports = defineConfig({
-  allowCypressEnv: false,
   e2e: {
     setupNodeEvents(on, config) {
       for (const key of EXPOSED_ENV_KEYS) {
@@ -148,7 +147,6 @@ module.exports = defineConfig({
     baseUrl: 'http://localhost:5173/',
     specPattern: ['cypress/e2e/**/*.cy.{js,jsx,ts,tsx}', 'cypress/e2e/**/*.spec.{js,jsx,ts,tsx}'],
     // Performance optimizations
-    experimentalMemoryManagement: true,
     numTestsKeptInMemory: 0, // increasing this should not affect runtimes, but it does seem to increase memory usage significantly in some cases
     defaultCommandTimeout: 8000,
     requestTimeout: 8000,
