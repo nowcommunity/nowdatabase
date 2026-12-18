@@ -4,5 +4,6 @@
   "minimumReleaseAgePackageManagerSync": true,
   "rebaseWhen": "behind-base-branch",
   "commitHourlyLimit": 2,
-  "prConcurrentLimit": 5
+  "prConcurrentLimit": 5,
+  "lockFileMaintenance": { "enabled": true }
 }
