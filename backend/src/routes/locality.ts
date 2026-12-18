@@ -95,7 +95,7 @@ router.put(
   }
 )
 
-router.delete('/:id', requireOneOf([Role.Admin, Role.EditUnrestricted]), async (req, res) => {
+router.delete('/:id', requireOneOf([Role.Admin]), async (req, res) => {
   const id = parseInt(req.params.id)
   await deleteLocality(id, req.user!)
   res.status(200).send()
