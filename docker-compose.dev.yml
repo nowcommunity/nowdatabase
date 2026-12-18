@@ -27,7 +27,7 @@ services:
 
   db:
     container_name: nowdb-db-dev
-    image: mariadb:11.4.3
+    image: mariadb:11.8.10
     env_file: .dev.env
     volumes:
       - ./data/:/docker-entrypoint-initdb.d
@@ -37,7 +37,7 @@ services:
 
   db-test:
     container_name: nowdb-db-test
-    image: mariadb:11.4.3
+    image: mariadb:11.8.10
     env_file: .test.env
     volumes:
       - ./test_data/:/docker-entrypoint-initdb.d
