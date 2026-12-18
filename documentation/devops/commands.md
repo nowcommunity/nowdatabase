@@ -26,6 +26,8 @@
   - Opens backend, frontend, phpMyAdmin, and a MariaDB database (initialized from `data` directory)
   - Utilizes `.dev.env`
   - To create test users visit `http://localhost:4000/test/create-test-users`
+- `start:rebuild`, `start:anon:rebuild` and `dev:rebuild`
+  - Same as the base commands, but force rebuilds the Docker images first. Use these if you change e.g. package.json, package-lock.json or other files not under a `src` folder (changes inside those folders should not need this).
 
 ## Testing
 
@@ -91,9 +93,9 @@
 
 - Weird problems with docker?
 
-  - Add `-- --build` after for example `npm run start:anon` to force rebuilding all containers
-  - Sometimes docker doesn't rebuild containers when needed and it leads to hard-to-find bugs
-  - Getting a "no space left on device" error? Try running `docker system prune` or `docker system prune --volumes` to remove unused containers and volumes. Note: these will remove all of your unused containers, images and volumes and can lead to the loss of important data!
+  - Use the `:rebuild` commands explained above (for example `npm run start:anon:rebuild`) to force rebuilding containers
+    - Sometimes docker doesn't rebuild containers when needed and it leads to hard-to-find bugs
+  - Getting a "no space left on device" error? Try running `docker system prune` or `docker system prune --volumes` to remove unused containers and volumes. **Note**: these will remove all of your unused containers, images and volumes and can lead to the loss of important data!
 
 - Difference between `cmd1 && cmd2` and `cmd1; cmd2`
   - `&&`: `cmd2` is executed only when `cmd1` returns 0 (=is succesful)

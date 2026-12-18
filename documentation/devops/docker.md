@@ -1,5 +1,6 @@
 ### Docker
 
+NOTE: If you have updated dependencies or otherwise changed `package.json`, `package-lock.json`, or other config files, make sure to run the commands suffixed with `:rebuild` when starting the application to make sure those changes are included in the Docker images. See [Running the application](./commands.md#running-the-application).
 #### Dockerfile
 
 There are two variants of Dockerfile used for both backend and frontend:
