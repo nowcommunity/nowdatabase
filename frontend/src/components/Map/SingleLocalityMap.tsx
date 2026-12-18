@@ -105,9 +105,11 @@ export const SingleLocalityMap = ({ decLat, decLong, boxes }: Props) => {
 
     newMarker.addLayer(
       L.circleMarker([decLat, decLong], {
-        radius: 4,
-        color: '#db2c2c',
-        fillColor: '#d95050',
+        radius: 10,
+        color: '#000000',
+        fill: true,
+        fillColor: '#000000',
+        fillOpacity: 0.5,
       })
     )
 
