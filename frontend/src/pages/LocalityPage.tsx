@@ -21,7 +21,8 @@ export const LocalityPage = () => {
         }
         createDocumentTitle={(loc: LocalityDetailsType) => (loc.lid ? `Locality - ${loc.loc_name}` : 'New locality')}
         getEditRights={(user: UserState, id: string | number) => {
-          if ([Role.Admin, Role.EditUnrestricted].includes(user.role)) return fullRights
+          if ([Role.Admin].includes(user.role)) return fullRights
+          if ([Role.EditUnrestricted].includes(user.role)) return limitedRights
           if (user.role === Role.EditRestricted) {
             if (id === '' || id === 'new') return { new: true }
             if (userHasLocalityAccess(user, id)) return limitedRights

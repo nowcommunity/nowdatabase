@@ -83,11 +83,11 @@ describe('Broadly test what different user rights see', () => {
       cy.pageForbidden('/region')
     })
 
-    it('Sees edit and delete buttons in locality detail view', () => {
+    it('Sees edit button and does not see delete button in locality detail view', () => {
       cy.visit('locality/20920')
       cy.contains('Lantian-Shuijiazui')
       cy.get('[id="edit-button"]').should('exist')
-      cy.get('[id="delete-button"]').should('exist')
+      cy.get('[id="delete-button"]').should('not.exist')
     })
 
     it('Sees edit button but not delete button in reference detail view', () => {

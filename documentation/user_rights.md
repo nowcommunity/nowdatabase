@@ -29,7 +29,7 @@ The **EditRestricted** role is enforced in the backend for specific write operat
 - Any user can obtain a list of localities (private localities are an exception).
 - Any user can view the details of a locality (private localities are an exception).
 - Creating or updating a locality requires the **Admin**, **EditUnrestricted**, or **EditRestricted** roles.
-- Deleting a locality requires the **Admin** or **EditUnrestricted** roles.
+- Deleting a locality requires the **Admin** role.
 
 NOTE: Users with the **EditRestricted** role can update an existing locality when at least one of the projects linked to it has the user as a member. If the user removes the last project that gives them access, the save succeeds (after a confirmation warning) and the user loses edit rights to that locality. An EditRestricted user cannot unlink a project they are not a member of. Creating a locality requires all selected projects to be the user's own. Otherwise, they have reading rights only.
 When creating a new locality, EditRestricted users can only select projects where they are a member.
@@ -40,7 +40,7 @@ Users with the **EditUnrestricted** role are not limited by project membership w
 - Any user can get a list of species.
 - Any user can view the details of a species.
 - Creating or updating a species (and synonyms) requires the **Admin**, **EditUnrestricted**, or **EditRestricted** roles.
-- Deleting a species requires the **Admin** or **EditUnrestricted** roles.
+- Deleting a species requires the **Admin** role.
 - Deleting a species synonym requires the **Admin**, **EditUnrestricted**, or **EditRestricted** roles.
 - Merging species requires the **Admin** role (via `/admin/species-merge`).
 
@@ -49,7 +49,7 @@ Users with the **EditUnrestricted** role are not limited by project membership w
 - Any user can get a list of occurrences.
 - Any user can view the details of an occurrence.
 - Creating or updating an occurrence requires the **Admin**, **EditUnrestricted**, or **EditRestricted** roles.
-- Deleting an occurrence is not possible.
+- Occurrences can be deleted by removing them from the associated locality's or species' details, see the Locality and Species sections to find out who is allowed to edit them.
 
 NOTE: Users with the **EditRestricted** role can only update occurrences that relate to a locality created by that user. Otherwise, they have reading rights only.
 

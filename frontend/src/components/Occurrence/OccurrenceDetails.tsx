@@ -110,6 +110,8 @@ export const OccurrenceDetails = () => {
       validateFields={validateOccurrenceFields}
       onWrite={onWrite}
       hasStagingMode
+      deleteDisabled={true}
+      deleteDisabledReason="Occurrences can be deleted from the associated locality's Occurrences tab, or from the associated species' Localities tab."
     />
   )
 }

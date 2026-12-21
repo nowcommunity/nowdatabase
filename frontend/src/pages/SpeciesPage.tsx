@@ -27,8 +27,8 @@ export const SpeciesPage = () => {
           species.species_id ? `Species - ${species.species_name}` : 'New species'
         }
         getEditRights={(user: UserState) => {
-          if ([Role.Admin, Role.EditUnrestricted].includes(user.role)) return fullRights
-          if (user.role === Role.EditRestricted) return limitedRights
+          if ([Role.Admin].includes(user.role)) return fullRights
+          if ([Role.EditUnrestricted, Role.EditRestricted].includes(user.role)) return limitedRights
           return noRights
         }}
       />
