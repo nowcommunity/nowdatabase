@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
-import 'leaflet/dist/leaflet.css'
-import { countryPolygons } from '../../country_data/countryPolygons.ts'
+import { CountryBoundingBox } from '@/country_data/countryBoundingBoxes.ts'
 import L, { LatLngExpression } from 'leaflet'
+import 'leaflet/dist/leaflet.css'
+import { useEffect, useRef, useState } from 'react'
+import { countryPolygons } from '../../country_data/countryPolygons.ts'
 import '../../styles/SingleLocalityMap.css'
 import northarrow from './images/north-arrow.png'
-import { CountryBoundingBox } from '@/country_data/countryBoundingBoxes.ts'
+import { createMapMarkerOptions } from './mapMarkerOptions.tsx'
 
 interface Props {
   decLat?: number
@@ -103,13 +104,7 @@ export const SingleLocalityMap = ({ decLat, decLong, boxes }: Props) => {
 
     const newMarker = L.layerGroup()
 
-    newMarker.addLayer(
-      L.circleMarker([decLat, decLong], {
-        radius: 4,
-        color: '#db2c2c',
-        fillColor: '#d95050',
-      })
-    )
+    newMarker.addLayer(L.circleMarker([decLat, decLong], createMapMarkerOptions()))
 
     // hot reload fix
     try {
