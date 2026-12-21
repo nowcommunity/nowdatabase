@@ -1,4 +1,4 @@
-import { EditDataType, TimeBoundDetailsType, ValidationErrors } from '@/shared/types'
+import { EditDataType, TimeBoundDetailsType } from '@/shared/types'
 import { useNotify } from '@/hooks/notification.ts'
 import { CircularProgress } from '@mui/material'
 import { useEffect } from 'react'
@@ -14,6 +14,7 @@ import { DetailView, TabType } from '../DetailView/DetailView'
 import { BoundTab } from './Tabs/BoundTab'
 import { TimeUnitTab } from './Tabs/TimeUnitTab.tsx'
 import { validateTimeBound, validateTimeBoundFields } from '@/shared/validators/timeBound'
+import { formatValidationErrors, isBackendMiscError, isBackendValidationError } from '@/shared/errorHandling.ts'
 
 export const TimeBoundDetails = ({
   wrapWithUnsavedChangesProvider = true,
@@ -70,11 +71,22 @@ export const TimeBoundDetails = ({
             notify(e.data.calculatorErrors as string, 'error', null)
           }
         } else {
-          const error = e as ValidationErrors
-          notify('Following validators failed: ' + error.data.map(e => e.name).join(', '), 'error')
+          if (isBackendValidationError(e)) {
+            notify('Following validators failed: ' + formatValidationErrors(e), 'error')
+          } else if (isBackendMiscError(e)) {
+            notify(e.data.error, 'error')
+          } else {
+            notify('Could not edit item. Unknown error happened.', 'error')
+          }
         }
       } else {
-        notify('Could not edit item. Uncaught error happened.', 'error')
+        if (isBackendValidationError(e)) {
+          notify('Following validators failed: ' + formatValidationErrors(e), 'error')
+        } else if (isBackendMiscError(e)) {
+          notify(e.data.error, 'error')
+        } else {
+          notify('Could not edit item. Unknown error happened.', 'error')
+        }
       }
     }
   }

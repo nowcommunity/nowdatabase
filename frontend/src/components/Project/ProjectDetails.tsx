@@ -9,7 +9,8 @@ import { DetailView, TabType } from '../DetailView/DetailView'
 import { CoordinatorTab } from './Tabs/CoordinatorTab'
 
 import type { EditDataType, ProjectDetailsType } from '@/shared/types'
-import { ValidationErrors } from '@/shared/types'
+
+import { formatValidationErrors, isBackendMiscError, isBackendValidationError } from '@/shared/errorHandling'
 
 export const ProjectDetails = () => {
   const { id } = useParams()
@@ -35,10 +36,12 @@ export const ProjectDetails = () => {
       await deleteProject(projectId).unwrap()
       notify('Deleted project successfully.')
       navigate('/project')
-    } catch (error) {
-      const message =
-        typeof error === 'object' && error && 'message' in error ? (error as { message: string }).message : undefined
-      notify(message ?? 'Could not delete project.', 'error')
+    } catch (e) {
+      if (isBackendMiscError(e)) {
+        notify(e.data.error, 'error')
+      } else {
+        notify('Could not edit item. Unknown error happened.', 'error')
+      }
     }
   }
 
@@ -56,8 +59,13 @@ export const ProjectDetails = () => {
       await editProject(editData).unwrap()
       notify('Saved project successfully.')
     } catch (e) {
-      const error = e as ValidationErrors
-      notify('Following validators failed: ' + error.data.map(e => e.name).join(', '), 'error')
+      if (isBackendValidationError(e)) {
+        notify('Following validators failed: ' + formatValidationErrors(e), 'error')
+      } else if (isBackendMiscError(e)) {
+        notify(e.data.error, 'error')
+      } else {
+        notify('Could not edit item. Unknown error happened.', 'error')
+      }
     }
   }
 

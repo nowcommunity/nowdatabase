@@ -1,24 +1,15 @@
 import { NotificationContext } from '@/components/Notification'
 import { useContext } from 'react'
-import { ValidationErrors } from '@/shared/types'
+import { isBackendValidationError } from '@/shared/errorHandling'
 
 type ErrorWithMessage = {
   message?: string
   data?: unknown
 }
 
-const isValidationError = (value: unknown): value is ValidationErrors => {
-  if (!value || typeof value !== 'object') return false
-
-  const data = (value as { data?: unknown }).data
-  if (!Array.isArray(data)) return false
-
-  return data.every(item => typeof item === 'object' && item !== null && 'error' in item)
-}
-
 export const getErrorMessage = (error: unknown, fallback: string): string => {
-  if (isValidationError(error) && error.data.length > 0) {
-    return error.data.map(validationError => validationError.error).join(', ')
+  if (isBackendValidationError(error)) {
+    return error.data.error.map(validationError => validationError.error).join(', ')
   }
 
   const unknownError = error as ErrorWithMessage

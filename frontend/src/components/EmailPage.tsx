@@ -1,7 +1,7 @@
 import { useNotify } from '@/hooks/notification'
 import { useUser } from '@/hooks/user'
 import { useEmailMutation } from '@/redux/emailReducer'
-import { isBackendError } from '@/shared/errorHandling'
+import { isBackendMiscError } from '@/shared/errorHandling'
 import { Role } from '@/shared/types'
 import { Box, Button, Divider, Stack, TextField, Typography } from '@mui/material'
 import { useState } from 'react'
@@ -22,11 +22,11 @@ export const EmailPage = () => {
     sendEmailMutation({ title, message })
       .unwrap()
       .then(() => notify('Email sent.'))
-      .catch((error: unknown) => {
-        if (isBackendError(error)) {
-          notify(error.data.error, 'error')
+      .catch(e => {
+        if (isBackendMiscError(e)) {
+          notify(e.data.error, 'error')
         } else {
-          notify('Something went wrong, try again later.', 'error')
+          notify('Could not edit item. Unknown error happened.', 'error')
         }
       })
   }

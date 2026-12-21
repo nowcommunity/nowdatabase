@@ -19,6 +19,7 @@ import { useDeleteTimeUnit } from '@/hooks/useDeleteTimeUnit'
 import { getApiErrorMessage, isDuplicateNameError } from '@/utils/api'
 import { useTimeUnitForm } from '@/hooks/useTimeUnitForm'
 import { UnsavedChangesContext } from '../unsavedChangesContext'
+import { formatValidationErrors, isBackendMiscError, isBackendValidationError } from '@/shared/errorHandling'
 
 export const TimeUnitDetails = ({
   wrapWithUnsavedChangesProvider = true,
@@ -78,7 +79,13 @@ export const TimeUnitDetails = ({
         return
       }
 
-      notify('Could not edit item. Uncaught error happened.', 'error')
+      if (isBackendValidationError(e)) {
+        notify('Following validators failed: ' + formatValidationErrors(e), 'error')
+      } else if (isBackendMiscError(e)) {
+        notify(e.data.error, 'error')
+      } else {
+        notify('Could not edit item. Unknown error happened.', 'error')
+      }
     }
   }
 

@@ -1,4 +1,4 @@
-import { Editable, LocalityDetailsType, Museum, ValidationErrors } from '@/shared/types'
+import { Editable, LocalityDetailsType, Museum } from '@/shared/types'
 import { EditableTable } from '@/components/DetailView/common/EditableTable'
 import { Grouped } from '@/components/DetailView/common/tabLayoutHelpers'
 import { SelectingTable } from '@/components/DetailView/common/SelectingTable'
@@ -12,6 +12,7 @@ import { useForm } from 'react-hook-form'
 import { useNotify } from '@/hooks/notification'
 import { validCountries } from '@/shared/validators/countryList'
 import { EntryUpdateHistory } from '@/components/DetailView/common/FieldUpdateHistory'
+import { formatValidationErrors, isBackendMiscError, isBackendValidationError } from '@/shared/errorHandling'
 
 const getRelationLid = (row: unknown) => (row as { lid?: unknown }).lid
 
@@ -121,12 +122,13 @@ export const MuseumTab = () => {
           reset()
           notify('Museum created and linked to locality.', 'success')
           shouldClose = true
-        } catch (error) {
-          const validationError = error as ValidationErrors
-          if (validationError?.data?.length) {
-            notify('Following validators failed: ' + validationError.data.map(e => e.name).join(', '), 'error')
+        } catch (e) {
+          if (isBackendValidationError(e)) {
+            notify('Following validators failed: ' + formatValidationErrors(e), 'error')
+          } else if (isBackendMiscError(e)) {
+            notify(e.data.error, 'error')
           } else {
-            notify('Failed to create museum.', 'error')
+            notify('Could not edit item. Unknown error happened.', 'error')
           }
           shouldClose = false
         }

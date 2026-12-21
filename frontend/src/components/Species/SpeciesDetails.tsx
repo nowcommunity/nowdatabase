@@ -11,13 +11,14 @@ import { SynonymTab } from './Tabs/SynonymTab'
 import { TaxonomyTab } from './Tabs/TaxonomyTab'
 import { TeethTab } from './Tabs/TeethTab'
 import { UpdateTab } from '../DetailView/common/UpdateTab'
-import { EditDataType, SpeciesDetailsType, ValidationErrors } from '@/shared/types'
+import { EditDataType, SpeciesDetailsType } from '@/shared/types'
 import { validateSpecies, validateSpeciesFields } from '@/shared/validators/species'
 import { emptySpecies } from '../DetailView/common/defaultValues'
 import { useNotify } from '@/hooks/notification'
 import { useEffect, useState } from 'react'
 import { fixNullValuesInTaxonomyFields } from '@/util/taxonomyUtilities'
 import { occurrenceLabels } from '@/constants/occurrenceLabels'
+import { formatValidationErrors, isBackendMiscError, isBackendValidationError } from '@/shared/errorHandling'
 
 export const SpeciesDetails = ({
   wrapWithUnsavedChangesProvider = true,
@@ -64,8 +65,13 @@ export const SpeciesDetails = ({
       notify('Saved species entry successfully.')
       setTimeout(() => navigate(`/species/${species_id}`), 15)
     } catch (e) {
-      const error = e as ValidationErrors
-      notify('Following validators failed: ' + error.data.map(e => e.name).join(', '), 'error')
+      if (isBackendValidationError(e)) {
+        notify('Following validators failed: ' + formatValidationErrors(e), 'error')
+      } else if (isBackendMiscError(e)) {
+        notify(e.data.error, 'error')
+      } else {
+        notify('Could not edit item. Unknown error happened.', 'error')
+      }
     }
   }
 

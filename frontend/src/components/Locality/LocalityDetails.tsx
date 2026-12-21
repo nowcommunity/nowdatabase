@@ -16,7 +16,7 @@ import { MuseumTab } from './Tabs/MuseumTab'
 import { OccurrencesTab } from './Tabs/OccurrencesTab'
 import { ProjectTab } from './Tabs/ProjectTab'
 import { TaphonomyTab } from './Tabs/TaphonomyTab'
-import { EditDataType, LocalityDetailsType, Role, ValidationErrors } from '@/shared/types'
+import { EditDataType, LocalityDetailsType, Role } from '@/shared/types'
 import { validateLocality, validateLocalityFields } from '@/shared/validators/locality'
 import { UpdateTab } from '../DetailView/common/UpdateTab'
 import { emptyLocality } from '../DetailView/common/defaultValues'
@@ -24,9 +24,9 @@ import { useNotify } from '@/hooks/notification'
 import { useUser } from '@/hooks/user'
 import { UserState } from '@/redux/userReducer'
 import { useEffect } from 'react'
-import { FetchBaseQueryError } from '@reduxjs/toolkit/query'
 import { makeEditData } from '../DetailView/Context/DetailContext'
 import { occurrenceLabels } from '@/constants/occurrenceLabels'
+import { formatValidationErrors, isBackendMiscError, isBackendValidationError } from '@/shared/errorHandling'
 
 const removesLastEditEnablingProject = (user: UserState, editData: EditDataType<LocalityDetailsType>) => {
   if (user.role !== Role.EditRestricted || !user.projects || !editData.now_plr) return false
@@ -71,20 +71,6 @@ export const LocalityDetails = ({
     await deleteMutation(parseInt(id!)).unwrap()
   }
 
-  const formatValidationErrors = (error: ValidationErrors) =>
-    error.data.map(item => `${item.name}: ${item.error}`).join(', ')
-
-  const isFetchError = (error: unknown): error is FetchBaseQueryError =>
-    typeof error === 'object' && error !== null && 'status' in error
-
-  const isValidationError = (error: unknown): error is ValidationErrors => {
-    if (typeof error !== 'object' || error === null || !('data' in error) || !('status' in error)) {
-      return false
-    }
-    const possibleError = error as { data?: unknown }
-    return Array.isArray(possibleError.data)
-  }
-
   const onWrite = async (
     editData: EditDataType<LocalityDetailsType>,
     setEditData: (next: EditDataType<LocalityDetailsType>) => void
@@ -106,15 +92,13 @@ export const LocalityDetails = ({
       setTimeout(() => navigate(editAccess === false ? '/locality' : `/locality/${id}`), 15)
       notify('Edited item successfully.')
     } catch (e) {
-      if (isFetchError(e) && e.status === 403 && isValidationError(e.data)) {
-        notify('Following validators failed: ' + formatValidationErrors(e.data), 'error')
-        return
-      }
-      if (isValidationError(e)) {
+      if (isBackendValidationError(e)) {
         notify('Following validators failed: ' + formatValidationErrors(e), 'error')
-        return
+      } else if (isBackendMiscError(e)) {
+        notify(e.data.error, 'error')
+      } else {
+        notify('Could not edit item. Unknown error happened.', 'error')
       }
-      notify('Could not edit item. Error happened.', 'error')
     }
   }
 
