@@ -110,6 +110,7 @@ export const OccurrenceDetails = () => {
       validateFields={validateOccurrenceFields}
       onWrite={onWrite}
       hasStagingMode
+      isCrossSearchPage={true}
     />
   )
 }

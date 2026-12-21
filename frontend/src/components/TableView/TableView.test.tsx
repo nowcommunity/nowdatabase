@@ -6,6 +6,12 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { usePageContext } from '../Page'
 import { TableView } from './TableView'
 
+/**
+ * Tests in this file use tables with serverSidePagination set to true, because that way we can easily read values from SqlColumnFilters, SqlOffset etc.
+ * These should be changed in the future to instead read the state of the created table directly,
+ * so we can have separate tests for normal tables and serverSidePagination tables.
+ */
+
 type CapturedTableOptions = {
   data?: Array<{ id: string; name: string }>
   onColumnFiltersChange?: (filters: Array<{ id: string; value: unknown }>) => void
@@ -18,11 +24,12 @@ type CapturedTableOptions = {
   }
 }
 
+let mockPrePaginationRows: Array<{ original: { id: string; name: string } }> = []
 let lastMaterialReactTableOptions: CapturedTableOptions | null = null
 
 jest.mock('material-react-table', () => {
   const table = {
-    getPrePaginationRowModel: () => ({ rows: [] }),
+    getPrePaginationRowModel: () => ({ rows: mockPrePaginationRows }),
   }
   return {
     useMaterialReactTable: (options: CapturedTableOptions) => {
@@ -86,6 +93,7 @@ describe('TableView table help integration', () => {
     window.sessionStorage.clear()
     window.localStorage.clear()
     lastMaterialReactTableOptions = null
+    mockPrePaginationRows = []
     mockUsePageContext.mockReturnValue({
       editRights: {},
       idList: [],
@@ -116,7 +124,74 @@ describe('TableView table help integration', () => {
     })
   })
 
-  it('uses defaultSorting when URL sorting is explicitly empty', () => {
+  it('sets server-paginated ids from the returned data rows', async () => {
+    const setIdList = jest.fn()
+    mockUsePageContext.mockReturnValue({
+      editRights: {},
+      idList: [],
+      idFieldName: 'id',
+      viewName: 'test',
+      previousTableUrls: [],
+      createTitle: () => '',
+      createSubtitle: () => '',
+      sqlLimit: 25,
+      sqlOffset: 0,
+      sqlColumnFilters: [],
+      sqlOrderBy: [],
+      setIdList,
+      setSqlLimit: jest.fn(),
+      setSqlOffset: jest.fn(),
+      setSqlColumnFilters: jest.fn(),
+      setSqlOrderBy: jest.fn(),
+      setPreviousTableUrls: jest.fn(),
+    })
+    mockPrePaginationRows = [{ original: { id: 'stale-row', name: 'Stale row' } }]
+
+    const renderTable = (data: TestRow[]) => (
+      <TableView<TestRow>
+        title="Test Table"
+        idFieldName="id"
+        columns={[{ header: 'Name', accessorKey: 'name' }]}
+        visibleColumns={{ name: true }}
+        data={data}
+        url="test"
+        isFetching={false}
+        serverSidePagination
+      />
+    )
+    const { rerender } = render(
+      renderTable([
+        { id: 'current-1', name: 'Current row 1', full_count: 4 },
+        { id: 'current-2', name: 'Current row 2', full_count: 4 },
+      ])
+    )
+
+    await waitFor(() => {
+      expect(setIdList).toHaveBeenLastCalledWith(['current-1', 'current-2'])
+    })
+
+    act(() => {
+      lastMaterialReactTableOptions?.onPaginationChange?.({ pageIndex: 1, pageSize: 25 })
+    })
+
+    await waitFor(() => {
+      expect(lastMaterialReactTableOptions?.state?.pagination?.pageIndex).toBe(1)
+    })
+
+    rerender(
+      renderTable([
+        { id: 'current-3', name: 'Current row 3', full_count: 4 },
+        { id: 'current-4', name: 'Current row 4', full_count: 4 },
+      ])
+    )
+
+    await waitFor(() => {
+      expect(setIdList).toHaveBeenLastCalledWith(['current-3', 'current-4'])
+      expect(lastMaterialReactTableOptions?.state?.pagination?.pageIndex).toBe(1)
+    })
+  })
+
+  it('uses defaultSorting when URL sorting is explicitly empty', async () => {
     mockLocationSearch = '?&columnfilters=[]&sorting=[]&pagination={"pageIndex":0,"pageSize":25}'
 
     const setSqlOrderBy = jest.fn()
@@ -159,10 +234,13 @@ describe('TableView table help integration', () => {
         url="test"
         isFetching={false}
         defaultSorting={[{ id: 'name', desc: false }]}
+        serverSidePagination={true}
       />
     )
 
-    expect(setSqlOrderBy).toHaveBeenCalledWith([{ id: 'name', desc: false }])
+    await waitFor(() => {
+      expect(setSqlOrderBy).toHaveBeenCalledWith([{ id: 'name', desc: false }])
+    })
   })
 
   it('stores table state outside the URL and navigates with a short state id', async () => {
@@ -256,6 +334,7 @@ describe('TableView table help integration', () => {
         ]}
         url="test"
         isFetching={false}
+        serverSidePagination={true}
       />
     )
 
@@ -284,7 +363,7 @@ describe('TableView table help integration', () => {
         data={[{ id: '1', name: 'Alpha', full_count: 1 }]}
         url="test"
         isFetching={false}
-        serverSidePagination
+        serverSidePagination={true}
       />
     )
 
@@ -402,6 +481,7 @@ describe('TableView table help integration', () => {
         data={[]}
         url="test"
         isFetching={false}
+        serverSidePagination={true}
       />
     )
 
@@ -467,6 +547,7 @@ describe('TableView table help integration', () => {
         ]}
         url="test"
         isFetching={false}
+        serverSidePagination={true}
       />
     )
 
@@ -523,6 +604,7 @@ describe('TableView table help integration', () => {
         ]}
         url="test"
         isFetching={false}
+        serverSidePagination={true}
       />
     )
 

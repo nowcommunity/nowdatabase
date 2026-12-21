@@ -1,34 +1,34 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import {
-  type MRT_ColumnFiltersState,
-  type MRT_ColumnDef,
-  type MRT_RowData,
-  MRT_SortingState,
-  MRT_PaginationState,
-  useMaterialReactTable,
-  MaterialReactTable,
-  MRT_VisibilityState,
-  MRT_TableInstance,
-  MRT_Row,
-  type MRT_FilterFn,
-} from 'material-react-table'
-import { Alert, Box, CircularProgress, Paper, Tooltip } from '@mui/material'
-import type { FetchBaseQueryError } from '@reduxjs/toolkit/query'
-import type { SerializedError } from '@reduxjs/toolkit'
-import { type FilterFn } from '@tanstack/table-core'
-import { useLocation, useNavigate } from 'react-router-dom'
-import { ActionComponent } from './ActionComponent'
-import { usePageContext } from '../Page'
-import { TableHelp } from '@components/Table'
-import { useUser } from '@/hooks/user'
 import { defaultPagination, defaultPaginationSmall } from '@/common'
-import '../../styles/TableView.css'
-import { TableToolBar } from './TableToolBar'
+import { useUser } from '@/hooks/user'
+import { TableHelp } from '@components/Table'
 import NotListedLocationIcon from '@mui/icons-material/NotListedLocation'
 import PolicyIcon from '@mui/icons-material/Policy'
+import { Alert, Box, CircularProgress, Paper, Tooltip } from '@mui/material'
+import type { SerializedError } from '@reduxjs/toolkit'
+import type { FetchBaseQueryError } from '@reduxjs/toolkit/query'
+import { type FilterFn } from '@tanstack/table-core'
+import {
+  MaterialReactTable,
+  MRT_PaginationState,
+  MRT_Row,
+  MRT_SortingState,
+  MRT_TableInstance,
+  MRT_VisibilityState,
+  useMaterialReactTable,
+  type MRT_ColumnDef,
+  type MRT_ColumnFiltersState,
+  type MRT_FilterFn,
+  type MRT_RowData,
+} from 'material-react-table'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import '../../styles/TableView.css'
 import '../../styles/tableview/TableView.css'
+import { usePageContext } from '../Page'
+import { ActionComponent } from './ActionComponent'
 import { resolveErrorMessage, resolveErrorStatus } from './errorUtils'
 import type { ColumnVisibilityGroup } from './TableToolBar'
+import { TableToolBar } from './TableToolBar'
 
 type TableStateInUrl = 'sorting' | 'columnfilters' | 'pagination'
 type StoredTableState = {
@@ -101,11 +101,6 @@ const getColumnId = <T extends MRT_RowData>(column: MRT_ColumnDef<T>) => {
   return undefined
 }
 
-const isIdLikeColumnId = (columnId: string) => {
-  const lastSegment = columnId.split('.').pop() ?? columnId
-  return lastSegment === 'id' || lastSegment === 'rid' || lastSegment === 'lid' || lastSegment.endsWith('_id')
-}
-
 const isRangeLikeFilterVariant = (variant: MRT_ColumnDef<MRT_RowData>['filterVariant']) => {
   return (
     variant === 'range' ||
@@ -117,8 +112,7 @@ const isRangeLikeFilterVariant = (variant: MRT_ColumnDef<MRT_RowData>['filterVar
 }
 
 const applyColumnFilterModeDefaults = <T extends MRT_RowData>(
-  columns: MRT_ColumnDef<T>[],
-  idFieldName: keyof T
+  columns: MRT_ColumnDef<T>[]
 ): {
   columns: MRT_ColumnDef<T>[]
   columnFilterFns: Record<string, TextFilterModeOption>
@@ -136,29 +130,8 @@ const applyColumnFilterModeDefaults = <T extends MRT_RowData>(
     const columnId = getColumnId(column)
     if (!columnId) return column
 
-    const idFieldId = String(idFieldName)
     const hasCustomFilterFn = typeof column.filterFn === 'function'
     const isRangeFilter = isRangeLikeFilterVariant(column.filterVariant)
-
-    if (columnId === idFieldId) {
-      columnFilterFns[columnId] = 'equals'
-      return {
-        ...column,
-        filterFn: typeof column.filterFn === 'function' ? column.filterFn : (column.filterFn ?? 'equals'),
-        enableColumnFilterModes: false,
-        columnFilterModeOptions: ['equals'],
-      }
-    }
-
-    if (isIdLikeColumnId(columnId)) {
-      columnFilterFns[columnId] = 'equals'
-      return {
-        ...column,
-        filterFn: typeof column.filterFn === 'function' ? column.filterFn : (column.filterFn ?? 'equals'),
-        enableColumnFilterModes: false,
-        columnFilterModeOptions: ['equals'],
-      }
-    }
 
     if (hasCustomFilterFn || isRangeFilter) {
       return {
@@ -168,7 +141,7 @@ const applyColumnFilterModeDefaults = <T extends MRT_RowData>(
       }
     }
 
-    columnFilterFns[columnId] = 'equals'
+    columnFilterFns[columnId] = 'contains'
     return {
       ...column,
       enableColumnFilterModes: true,
@@ -278,8 +251,8 @@ export const TableView = <T extends MRT_RowData>({
   const { setIdList } = usePageContext<T>()
 
   const { columns: preparedColumns, columnFilterFns: initialColumnFilterFns } = useMemo(
-    () => applyColumnFilterModeDefaults(columns, idFieldName),
-    [columns, idFieldName]
+    () => applyColumnFilterModeDefaults(columns),
+    [columns]
   )
 
   const allowColumnFilterModes = (enableColumnFilterModes ?? true) && !serverSidePagination
@@ -540,9 +513,11 @@ export const TableView = <T extends MRT_RowData>({
     }
   }
 
+  const memoizedData = useMemo(() => data ?? [], [data])
+
   const table = useMaterialReactTable({
     columns: preparedColumns,
-    data: data || [],
+    data: memoizedData,
     muiTableProps: withDataCy(
       {
         sx: {
@@ -613,31 +588,6 @@ export const TableView = <T extends MRT_RowData>({
     },
     onColumnFiltersChange: setColumnFilters,
     onColumnVisibilityChange: setColumnVisibility,
-    /**
-     * Row action audit (Task T1):
-     *
-     * • LocalityTable – supplies `selectorFn`, `checkRowRestriction`, and `tableRowAction`.
-     *   Shows the Add icon when `selectorFn` is used, renders an "S" synonym action when
-     *   `row.original.has_synonym` is true, and displays the Policy restriction icon when
-     *   `loc_status` flags a restricted locality. The details icon is hidden when rows are
-     *   clickable (row click handles navigation).
-     * • SpeciesTable – provides `selectorFn` and `tableRowAction`. Uses the same Add icon
-     *   behaviour, an "S" synonym action for `has_synonym`, renders optional extras via
-     *   `renderRowActionExtras` (e.g. the species comment "C" button), and the
-     *   NotListedLocationIcon whenever `row.original.has_no_locality` is true.
-     * • CrossSearchTable – passes `selectorFn` and `checkRowRestriction`, so rows use the
-     *   Add icon and may show the Policy restriction indicator. No synonym action is
-     *   rendered because the dataset never sets `has_synonym`.
-     * • SelectingTable (used inside detail modals) – always passes `selectorFn` and may
-     *   forward `tableRowAction` (e.g. locality/species synonym modals). This results in
-     *   the Add icon for selection plus optional synonym "S" action.
-     * • ReferenceTable, MuseumTable, PersonTable, RegionTable, TimeBoundTable,
-     *   TimeUnitTable, ProjectTable, and SequenceTable – show the details icon only when
-     *   rows are not clickable (for example, selector modals).
-     *
-     * Any future layout refactor must preserve these conditional branches because they
-     * encode the full set of icons currently surfaced in production.
-     */
     renderRowActions: ({ row }) => {
       const showSynonymAction = Boolean(tableRowAction && row.original.has_synonym)
       const showNoLocalityIndicator = Boolean(row.original.has_no_locality)
@@ -697,7 +647,7 @@ export const TableView = <T extends MRT_RowData>({
     manualPagination: serverSidePagination,
     manualSorting: serverSidePagination,
     rowCount: serverSidePagination ? rowCount : undefined,
-    autoResetPageIndex: !serverSidePagination,
+    autoResetPageIndex: false, // Resetting page index for tables with serverSidePagination enabled is done elsewhere
     positionPagination: paginationPlacement ?? (selectorFn ? 'bottom' : 'both'),
     paginationDisplayMode: 'pages',
     muiTablePaperProps: {
@@ -746,7 +696,7 @@ export const TableView = <T extends MRT_RowData>({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [columnVisibility, columnFilters, sorting, selectorFn, hasLoadedTableState])
 
-  // Save state to url whenever it changes
+  // Save state to storage whenever it changes
   useEffect(() => {
     if (selectorFn || !hasLoadedTableState) return
     const sanitizedFilters = sanitizeColumnFilters(columnFilters)
@@ -756,7 +706,7 @@ export const TableView = <T extends MRT_RowData>({
       replace: true,
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [columnFilters, sorting, columnVisibility, selectorFn, idFieldName, navigate, tableStateId, hasLoadedTableState])
+  }, [columnFilters, sorting, pagination, columnVisibility, selectorFn, idFieldName, tableStateId, hasLoadedTableState])
 
   useEffect(() => {
     if (!serverSidePagination) return
@@ -771,14 +721,30 @@ export const TableView = <T extends MRT_RowData>({
     if (selectorFn) {
       return
     }
-    setIdList(table.getPrePaginationRowModel().rows.map(row => row.original[idFieldName] as string))
-    if (serverSidePagination) {
-      // resets pagination when filters or sorting change
-      setPagination(currentPagination => ({ ...currentPagination, pageIndex: 0 }))
+    let ids: string[]
+    if (isCrossSearchTable) {
+      // temporary hack to make DetailBrowser work for Occurrences (since they do not have a single ID field)
+      ids = serverSidePagination
+        ? (data ?? []).map(row => `${row.lid_now_loc}/${row.species_id_com_species}`)
+        : table
+            .getPrePaginationRowModel()
+            .rows.map(row => `${row.original.lid_now_loc}/${row.original.species_id_com_species as number}`)
+    } else {
+      ids = serverSidePagination
+        ? (data ?? []).map(row => String(row[idFieldName]))
+        : table.getPrePaginationRowModel().rows.map(row => String(row.original[idFieldName]))
     }
+    setIdList(ids)
     // Don't put setIdList in the dependency array: it will cause re-render loop.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [columnFilters, sorting])
+  }, [data, columnFilters, sorting, pagination, serverSidePagination, idFieldName])
+
+  useEffect(() => {
+    if (!serverSidePagination) return
+    // resets pagination for serverSidePaginated tables whenever filters or sorting change
+    // this is done here instead of MRT's autoResetPageIndex because this actually updates the Sql values too
+    setPagination(currentPagination => ({ ...currentPagination, pageIndex: 0 }))
+  }, [columnFilters, sorting, serverSidePagination])
 
   if (isError) {
     const severity = errorStatus === 401 || errorStatus === 403 ? 'warning' : 'error'
