@@ -1,16 +1,19 @@
-import { useGetLocalityDetailsQuery } from '../../redux/localityReducer'
-import { useState, useEffect, useRef } from 'react'
-import 'leaflet/dist/leaflet.css'
-import L, { LatLngExpression } from 'leaflet'
-import { SimplifiedLocality } from '../../shared/types/data.js'
 import { skipToken } from '@reduxjs/toolkit/query'
+import L, { LatLngExpression } from 'leaflet'
+import 'leaflet/dist/leaflet.css'
+import { useEffect, useRef, useState } from 'react'
+import { useGetLocalityDetailsQuery } from '../../redux/localityReducer'
+import { SimplifiedLocality } from '../../shared/types/data.js'
+import '../../styles/LocalitiesMap.css'
+import northarrow from './images/north-arrow.png'
 import './leaflet.markercluster.js'
+import { LocalityInfo } from './LocalityDetailsPanel.tsx'
+import { createMapMarkerOptions, CustomCircleMarkerOptions } from './mapMarkerOptions.tsx'
 import './MarkerCluster.css'
 import './MarkerCluster.Default.css'
 import { SlidingModal } from './SlidingModal.tsx'
-import { LocalityInfo } from './LocalityDetailsPanel.tsx'
-import '../../styles/LocalitiesMap.css'
-import northarrow from './images/north-arrow.png'
+
+type CustomCircleMarker = L.CircleMarker & { options: CustomCircleMarkerOptions }
 
 interface Props {
   localities?: SimplifiedLocality[]
@@ -20,9 +23,6 @@ interface Props {
   initiallyOpen?: boolean
   onOpen?: () => void
 }
-
-type CustomCircleMarkerOptions = L.CircleMarkerOptions & { localityId: number }
-type CustomCircleMarker = L.CircleMarker & { options: CustomCircleMarkerOptions }
 
 export const LocalitiesMap = ({ localities, isFetching, loadLayers = true, initiallyOpen = false, onOpen }: Props) => {
   const [selectedLocality, setSelectedLocality] = useState<string | null>(null)
@@ -149,22 +149,14 @@ export const LocalitiesMap = ({ localities, isFetching, loadLayers = true, initi
     const newMarkers: Layer = clusteringEnabled ? L.markerClusterGroup() : L.layerGroup()
 
     localities?.forEach(locality => {
-      const options: CustomCircleMarkerOptions = {
-        localityId: locality.lid,
-        radius: 4,
-        color: '#db2c2c',
-        fillColor: '#d95050',
-      }
-
+      const options = createMapMarkerOptions(locality.lid)
       const marker = L.circleMarker([locality.dec_lat, locality.dec_long], options) as CustomCircleMarker
-
       marker
         .on('click', () => {
-          setSelectedLocality(marker.options.localityId.toString())
+          setSelectedLocality(marker.options.localityId!.toString())
           setLocalityDetailsIsOpen(true)
         })
         .bindTooltip(locality.loc_name)
-
       newMarkers.addLayer(marker)
     })
 
