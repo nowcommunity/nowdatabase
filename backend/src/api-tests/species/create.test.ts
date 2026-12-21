@@ -4,6 +4,7 @@ import { LogRow } from '../../services/write/writeOperations/types'
 import { newSpeciesBasis, newSpeciesWithoutRequiredFields } from './data'
 import { login, logout, resetDatabase, send, testLogRows, resetDatabaseTimeout, noPermError } from '../utils'
 import { pool } from '../../utils/db'
+import { ValidationObject } from '../../../../frontend/src/shared/validators/validator'
 
 let createdSpecies: SpeciesDetailsType | null = null
 
@@ -66,21 +67,21 @@ describe('Creating new species works', () => {
   it('Creation fails when Unique Identifier is missing', async () => {
     const { unique_identifier: identifier, ...speciesWithoutIdentifier } = newSpeciesBasis
     expect(identifier).toEqual('-')
-    const res = await send<{ name: string; error: string }[]>('species', 'PUT', {
+    const res = await send<{ error: ValidationObject[] }>('species', 'PUT', {
       species: { ...speciesWithoutIdentifier, comment: 'species test' },
     })
 
     expect(res.status).toEqual(403)
-    expect(res.body.some(error => error.name === 'Unique Identifier')).toBe(true)
+    expect(res.body.error.some(error => error.name === 'Unique Identifier')).toBe(true)
   })
 
   it('Creation fails when Unique Identifier is empty', async () => {
-    const res = await send<{ name: string; error: string }[]>('species', 'PUT', {
+    const res = await send<{ error: ValidationObject[] }>('species', 'PUT', {
       species: { ...newSpeciesBasis, unique_identifier: '', comment: 'species test' },
     })
 
     expect(res.status).toEqual(403)
-    expect(res.body.some(error => error.name === 'Unique Identifier')).toBe(true)
+    expect(res.body.error.some(error => error.name === 'Unique Identifier')).toBe(true)
   })
 
   it('Creation fails without reference', async () => {

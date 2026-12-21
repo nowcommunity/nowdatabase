@@ -1,5 +1,5 @@
 import { beforeEach, beforeAll, afterAll, describe, it, expect } from '@jest/globals'
-import { LocalityDetailsType } from '../../../../frontend/src/shared/types'
+import { LocalityDetailsType, ValidationErrorItem } from '../../../../frontend/src/shared/types'
 import { editedLocality, newLocalityBasis } from './data'
 import { login, resetDatabase, send, resetDatabaseTimeout } from '../utils'
 import { pool } from '../../utils/db'
@@ -37,10 +37,12 @@ describe('Min and max age checks work', () => {
     locality.min_age = 10
     // @ts-expect-error: max age property is not implied to exist in locality
     locality.max_age = 9
-    const writeResult = await send<{ id: number }>('locality', 'PUT', { locality: locality })
+    const writeResult = await send<{ error: ValidationErrorItem[] }>('locality', 'PUT', {
+      locality: locality,
+    })
 
     expect(writeResult.status).toEqual(403)
-    expect(writeResult.body).toEqual([
+    expect(writeResult.body.error).toEqual([
       { error: 'Min value cannot be higher than max', name: 'Age (min)' },
       { error: 'Max value cannot be lower than min', name: 'Age (max)' },
     ])

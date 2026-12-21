@@ -4,6 +4,7 @@ import { LogRow } from '../../services/write/writeOperations/types'
 import { login, resetDatabase, send, testLogRows, resetDatabaseTimeout } from '../utils'
 import { cloneSpeciesData, editedSpecies } from './data'
 import { pool } from '../../utils/db'
+import { ValidationObject } from '../../../../frontend/src/shared/validators/validator'
 
 let editedSpeciesResult: (SpeciesDetailsType & EditMetaData) | null = null
 
@@ -21,12 +22,12 @@ describe('Updating species works', () => {
   })
 
   it('Update fails when Unique Identifier is empty', async () => {
-    const result = await send<{ name: string; error: string }[]>('species', 'PUT', {
+    const result = await send<{ error: ValidationObject[] }>('species', 'PUT', {
       species: { ...editedSpecies, unique_identifier: '' },
     })
 
     expect(result.status).toEqual(403)
-    expect(result.body.some(error => error.name === 'Unique Identifier')).toBe(true)
+    expect(result.body.error.some(error => error.name === 'Unique Identifier')).toBe(true)
   })
 
   describe('after updating species successfully', () => {
@@ -132,7 +133,7 @@ describe('Updating species works', () => {
     })
     expect(sourceSpecies.status).toEqual(200)
 
-    const duplicateUpdate = await send<{ name: string; error: string }[]>('species', 'PUT', {
+    const duplicateUpdate = await send<{ error: ValidationObject[] }>('species', 'PUT', {
       species: {
         species_id: sourceSpecies.body.species_id,
         order_name: 'Eulipotyphla',
@@ -150,6 +151,8 @@ describe('Updating species works', () => {
     })
 
     expect(duplicateUpdate.status).toEqual(403)
-    expect(duplicateUpdate.body.some(error => error.error === 'The taxon already exists in the database.')).toBe(true)
+    expect(duplicateUpdate.body.error.some(error => error.error === 'The taxon already exists in the database.')).toBe(
+      true
+    )
   })
 })

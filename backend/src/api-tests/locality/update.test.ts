@@ -158,12 +158,12 @@ describe('Locality update', () => {
     })
 
     it('Update fails when pollen values are out of range', async () => {
-      const { body, status } = await send<ValidationObject[]>('locality', 'PUT', {
+      const { body, status } = await send<{ error: ValidationObject[] }>('locality', 'PUT', {
         locality: buildUpdatePayload(invalidPollenUpdateLocality),
       })
 
       expect(status).toEqual(403)
-      expect(body).toEqual(
+      expect(body.error).toEqual(
         expect.arrayContaining([
           {
             name: 'Arboreal pollen (AP%)',
@@ -174,12 +174,12 @@ describe('Locality update', () => {
     })
 
     it('Update fails when pollen total exceeds 100', async () => {
-      const { body, status } = await send<ValidationObject[]>('locality', 'PUT', {
+      const { body, status } = await send<{ error: ValidationObject[] }>('locality', 'PUT', {
         locality: buildUpdatePayload(invalidPollenTotalUpdateLocality),
       })
 
       expect(status).toEqual(403)
-      expect(body).toEqual(
+      expect(body.error).toEqual(
         expect.arrayContaining([
           {
             name: 'Arboreal pollen (AP%)',
@@ -191,12 +191,12 @@ describe('Locality update', () => {
     })
 
     it('Update fails when estimate temperature is out of range', async () => {
-      const { body, status } = await send<ValidationObject[]>('locality', 'PUT', {
+      const { body, status } = await send<{ error: ValidationObject[] }>('locality', 'PUT', {
         locality: buildUpdatePayload(invalidEstimateTempUpdateLocality),
       })
 
       expect(status).toEqual(403)
-      expect(body).toEqual(
+      expect(body.error).toEqual(
         expect.arrayContaining([
           {
             name: 'Estimated temperature',

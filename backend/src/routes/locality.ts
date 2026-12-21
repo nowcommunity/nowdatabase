@@ -82,9 +82,9 @@ router.put(
         validationError => validationError.name === 'now_coll_meth' && validationError.error
       )
       if (hasCollectingMethodError) {
-        return res.status(400).send(validationErrors)
+        return res.status(400).send({ error: validationErrors })
       }
-      return res.status(403).send(validationErrors)
+      return res.status(403).send({ error: validationErrors })
     }
     const result = await writeLocality(normalizedLocality, comment, references, req.user)
     if (req.user?.role === Role.EditRestricted) {
