@@ -1,34 +1,34 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import {
-  type MRT_ColumnFiltersState,
-  type MRT_ColumnDef,
-  type MRT_RowData,
-  MRT_SortingState,
-  MRT_PaginationState,
-  useMaterialReactTable,
-  MaterialReactTable,
-  MRT_VisibilityState,
-  MRT_TableInstance,
-  MRT_Row,
-  type MRT_FilterFn,
-} from 'material-react-table'
-import { Alert, Box, CircularProgress, Paper, Tooltip } from '@mui/material'
-import type { FetchBaseQueryError } from '@reduxjs/toolkit/query'
-import type { SerializedError } from '@reduxjs/toolkit'
-import { type FilterFn } from '@tanstack/table-core'
-import { useLocation, useNavigate } from 'react-router-dom'
-import { ActionComponent } from './ActionComponent'
-import { usePageContext } from '../Page'
-import { TableHelp } from '@components/Table'
-import { useUser } from '@/hooks/user'
 import { defaultPagination, defaultPaginationSmall } from '@/common'
-import '../../styles/TableView.css'
-import { TableToolBar } from './TableToolBar'
+import { useUser } from '@/hooks/user'
+import { TableHelp } from '@components/Table'
 import NotListedLocationIcon from '@mui/icons-material/NotListedLocation'
 import PolicyIcon from '@mui/icons-material/Policy'
+import { Alert, Box, CircularProgress, Paper, Tooltip } from '@mui/material'
+import type { SerializedError } from '@reduxjs/toolkit'
+import type { FetchBaseQueryError } from '@reduxjs/toolkit/query'
+import { type FilterFn } from '@tanstack/table-core'
+import {
+  MaterialReactTable,
+  MRT_PaginationState,
+  MRT_Row,
+  MRT_SortingState,
+  MRT_TableInstance,
+  MRT_VisibilityState,
+  useMaterialReactTable,
+  type MRT_ColumnDef,
+  type MRT_ColumnFiltersState,
+  type MRT_FilterFn,
+  type MRT_RowData,
+} from 'material-react-table'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import '../../styles/TableView.css'
 import '../../styles/tableview/TableView.css'
+import { usePageContext } from '../Page'
+import { ActionComponent } from './ActionComponent'
 import { resolveErrorMessage, resolveErrorStatus } from './errorUtils'
 import type { ColumnVisibilityGroup } from './TableToolBar'
+import { TableToolBar } from './TableToolBar'
 
 type TableStateInUrl = 'sorting' | 'columnfilters' | 'pagination'
 type StoredTableState = {
@@ -101,11 +101,6 @@ const getColumnId = <T extends MRT_RowData>(column: MRT_ColumnDef<T>) => {
   return undefined
 }
 
-const isIdLikeColumnId = (columnId: string) => {
-  const lastSegment = columnId.split('.').pop() ?? columnId
-  return lastSegment === 'id' || lastSegment === 'rid' || lastSegment === 'lid' || lastSegment.endsWith('_id')
-}
-
 const isRangeLikeFilterVariant = (variant: MRT_ColumnDef<MRT_RowData>['filterVariant']) => {
   return (
     variant === 'range' ||
@@ -117,8 +112,7 @@ const isRangeLikeFilterVariant = (variant: MRT_ColumnDef<MRT_RowData>['filterVar
 }
 
 const applyColumnFilterModeDefaults = <T extends MRT_RowData>(
-  columns: MRT_ColumnDef<T>[],
-  idFieldName: keyof T
+  columns: MRT_ColumnDef<T>[]
 ): {
   columns: MRT_ColumnDef<T>[]
   columnFilterFns: Record<string, TextFilterModeOption>
@@ -136,19 +130,8 @@ const applyColumnFilterModeDefaults = <T extends MRT_RowData>(
     const columnId = getColumnId(column)
     if (!columnId) return column
 
-    const idFieldId = String(idFieldName)
     const hasCustomFilterFn = typeof column.filterFn === 'function'
     const isRangeFilter = isRangeLikeFilterVariant(column.filterVariant)
-
-    if (columnId === idFieldId || isIdLikeColumnId(columnId)) {
-      columnFilterFns[columnId] = 'equals'
-      return {
-        ...column,
-        filterFn: typeof column.filterFn === 'function' ? column.filterFn : (column.filterFn ?? 'equals'),
-        enableColumnFilterModes: false,
-        columnFilterModeOptions: ['equals'],
-      }
-    }
 
     if (hasCustomFilterFn || isRangeFilter) {
       return {
@@ -268,8 +251,8 @@ export const TableView = <T extends MRT_RowData>({
   const { setIdList } = usePageContext<T>()
 
   const { columns: preparedColumns, columnFilterFns: initialColumnFilterFns } = useMemo(
-    () => applyColumnFilterModeDefaults(columns, idFieldName),
-    [columns, idFieldName]
+    () => applyColumnFilterModeDefaults(columns),
+    [columns]
   )
 
   const allowColumnFilterModes = (enableColumnFilterModes ?? true) && !serverSidePagination
