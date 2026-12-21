@@ -37,6 +37,10 @@ const speciesColumns: MRT_ColumnDef<Species>[] = [
     header: 'Suborder or Superfamily',
   },
   {
+    accessorKey: 'subfamily_name',
+    header: 'Subfamily or Tribe',
+  },
+  {
     accessorKey: 'unique_identifier',
     header: 'Unique Identifier',
   },
