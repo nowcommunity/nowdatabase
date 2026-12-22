@@ -36,7 +36,7 @@ services:
 
   db-anon:
     container_name: nowdb-db-anon
-    image: mariadb:11.4.3
+    image: mariadb:11.8.10
     env_file: .anon.env
     environment:
       - MYSQL_WAIT_TIMEOUT=28800
