@@ -3,11 +3,12 @@ import { useEditRegionMutation, useGetRegionDetailsQuery, useDeleteRegionMutatio
 import { CircularProgress } from '@mui/material'
 import { DetailView, TabType } from '../DetailView/DetailView'
 import { CoordinatorTab } from './Tabs/CoordinatorTab'
-import { EditDataType, RegionDetails as RegionDetailsType, ValidationErrors } from '@/shared/types'
+import { EditDataType, RegionDetails as RegionDetailsType } from '@/shared/types'
 import { useNotify } from '@/hooks/notification'
 import { validateRegion, validateRegionFields } from '@/shared/validators/region'
 import { useEffect } from 'react'
 import { emptyRegion } from '../DetailView/common/defaultValues'
+import { formatValidationErrors, isBackendMiscError, isBackendValidationError } from '@/shared/errorHandling'
 
 export const RegionDetails = () => {
   const { id } = useParams()
@@ -37,8 +38,13 @@ export const RegionDetails = () => {
       notify('Saved region successfully.')
       setTimeout(() => navigate(`/region/${reg_coord_id}`), 15)
     } catch (e) {
-      const error = e as ValidationErrors
-      notify('Following validators failed: ' + error.data.map(e => e.name).join(', '), 'error')
+      if (isBackendValidationError(e)) {
+        notify('Following validators failed: ' + formatValidationErrors(e), 'error')
+      } else if (isBackendMiscError(e)) {
+        notify(e.data.error, 'error')
+      } else {
+        notify('Could not edit item. Unknown error happened.', 'error')
+      }
     }
   }
 

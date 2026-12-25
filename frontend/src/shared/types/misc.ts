@@ -18,15 +18,21 @@ export type User = {
 }
 
 export type BackendError = {
+  status: string
+  data: { error: string | ValidationErrorItem[] }
+}
+
+export type BackendMiscError = {
+  status: string
   data: { error: string }
 }
 
-export type ValidationErrors = {
+export type BackendValidationError = {
   status: string
-  data: ValidationErrorItem[]
+  data: { error: ValidationErrorItem[] }
 }
 
-type ValidationErrorItem = {
+export type ValidationErrorItem = {
   name: string
   error: string
 }

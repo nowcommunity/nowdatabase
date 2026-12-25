@@ -47,10 +47,10 @@ describe('Locality collecting method validation', () => {
       references: newLocalityBasis.references,
     }
 
-    const { body, status } = await send<ValidationObject[]>('locality', 'PUT', { locality: updatePayload })
+    const { body, status } = await send<{ error: ValidationObject[] }>('locality', 'PUT', { locality: updatePayload })
 
     expect(status).toEqual(400)
-    expect(body).toEqual([
+    expect(body.error).toEqual([
       {
         name: 'now_coll_meth',
         error: 'Collecting method value(s) not recognized: not_real',

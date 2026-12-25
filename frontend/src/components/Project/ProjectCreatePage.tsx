@@ -10,7 +10,8 @@ import { useUsersApi } from '@/hooks/useUsersApi'
 import { useUser } from '@/hooks/user'
 import { useGetAllPersonsQuery } from '@/redux/personReducer'
 import { useEditProjectMutation } from '@/redux/projectReducer'
-import { Role, ValidationErrors } from '@/shared/types'
+import { Role } from '@/shared/types'
+import { formatValidationErrors, isBackendMiscError, isBackendValidationError } from '@/shared/errorHandling'
 
 export const ProjectCreatePage = () => {
   const user = useUser()
@@ -98,8 +99,13 @@ export const ProjectCreatePage = () => {
       notify('Project created successfully.')
       navigate(`/project/${createdProject.pid}`)
     } catch (e) {
-      const error = e as ValidationErrors
-      notify('Following validators failed: ' + error.data.map(e => e.name).join(', '), 'error')
+      if (isBackendValidationError(e)) {
+        notify('Following validators failed: ' + formatValidationErrors(e), 'error')
+      } else if (isBackendMiscError(e)) {
+        notify(e.data.error, 'error')
+      } else {
+        notify('Could not edit item. Unknown error happened.', 'error')
+      }
     }
   }
 

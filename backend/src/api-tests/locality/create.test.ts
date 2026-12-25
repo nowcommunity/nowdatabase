@@ -109,12 +109,12 @@ describe('Creating new locality works', () => {
   })
 
   it('Creation fails with invalid pollen percentages', async () => {
-    const { body, status } = await send<ValidationObject[]>('locality', 'PUT', {
+    const { body, status } = await send<{ error: ValidationObject[] }>('locality', 'PUT', {
       locality: invalidPollenCreateLocality,
     })
 
     expect(status).toEqual(403)
-    expect(body).toEqual(
+    expect(body.error).toEqual(
       expect.arrayContaining([
         {
           name: 'Arboreal pollen (AP%)',
@@ -125,12 +125,12 @@ describe('Creating new locality works', () => {
   })
 
   it('Creation fails when pollen total exceeds 100', async () => {
-    const { body, status } = await send<ValidationObject[]>('locality', 'PUT', {
+    const { body, status } = await send<{ error: ValidationObject[] }>('locality', 'PUT', {
       locality: invalidPollenTotalCreateLocality,
     })
 
     expect(status).toEqual(403)
-    expect(body).toEqual(
+    expect(body.error).toEqual(
       expect.arrayContaining([
         {
           name: 'Arboreal pollen (AP%)',
@@ -142,12 +142,12 @@ describe('Creating new locality works', () => {
   })
 
   it('Creation fails when estimate temperature is out of range', async () => {
-    const { body, status } = await send<ValidationObject[]>('locality', 'PUT', {
+    const { body, status } = await send<{ error: ValidationObject[] }>('locality', 'PUT', {
       locality: invalidEstimateTempCreateLocality,
     })
 
     expect(status).toEqual(403)
-    expect(body).toEqual(
+    expect(body.error).toEqual(
       expect.arrayContaining([
         {
           name: 'Estimated temperature',
@@ -158,7 +158,7 @@ describe('Creating new locality works', () => {
   })
 
   it('Creation fails when a new species has no unique identifier', async () => {
-    const { body, status } = await send<ValidationObject[]>('locality', 'PUT', {
+    const { body, status } = await send<{ error: ValidationObject[] }>('locality', 'PUT', {
       locality: {
         ...newLocalityBasis,
         now_ls: [{ rowState: 'new', com_species: { species_name: 'Newspecies' } }],
@@ -166,7 +166,7 @@ describe('Creating new locality works', () => {
     })
 
     expect(status).toEqual(403)
-    expect(body).toEqual(
+    expect(body.error).toEqual(
       expect.arrayContaining([
         {
           name: 'Unique Identifier',

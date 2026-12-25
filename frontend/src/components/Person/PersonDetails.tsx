@@ -10,12 +10,13 @@ import { DetailView, TabType } from '../DetailView/DetailView'
 import { PersonTab } from './Tabs/PersonTab'
 import { PersonRelationsTab } from './Tabs/PersonRelationsTab'
 import { useUser } from '@/hooks/user'
-import { EditDataType, PersonDetailsType, Role, ValidationErrors } from '@/shared/types'
+import { EditDataType, PersonDetailsType, Role } from '@/shared/types'
 import { validatePerson, validatePersonFields } from '@/shared/validators/person'
 import { useNotify } from '@/hooks/notification'
 import { useEffect } from 'react'
 import { emptyPerson } from '../DetailView/common/defaultValues'
 import type { FetchBaseQueryError } from '@reduxjs/toolkit/query'
+import { formatValidationErrors, isBackendMiscError, isBackendValidationError } from '@/shared/errorHandling'
 
 const getDeleteErrorMessage = (error: unknown): string => {
   const fetchError = error as FetchBaseQueryError
@@ -85,8 +86,13 @@ export const PersonDetails = () => {
         setTimeout(() => navigate(`/person/${initials}`), 15)
       }
     } catch (e) {
-      const error = e as ValidationErrors
-      notify('Following validators failed: ' + error.data.map(e => e.name).join(', '), 'error')
+      if (isBackendValidationError(e)) {
+        notify('Following validators failed: ' + formatValidationErrors(e), 'error')
+      } else if (isBackendMiscError(e)) {
+        notify(e.data.error, 'error')
+      } else {
+        notify('Could not edit item. Unknown error happened.', 'error')
+      }
     }
   }
 

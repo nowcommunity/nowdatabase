@@ -5,9 +5,10 @@ import { emptyMuseum } from '../DetailView/common/defaultValues'
 import { validateMuseum, validateMuseumFields } from '@/shared/validators/museum'
 import { useNavigate, useParams } from 'react-router-dom'
 import { CircularProgress } from '@mui/material'
-import { Museum, EditDataType, ValidationErrors } from '@/shared/types'
+import { Museum, EditDataType } from '@/shared/types'
 import { LocalityTab } from './Tabs/LocalityTab'
 import { useNotify } from '@/hooks/notification'
+import { formatValidationErrors, isBackendMiscError, isBackendValidationError } from '@/shared/errorHandling'
 
 export const MuseumDetails = ({
   wrapWithUnsavedChangesProvider = true,
@@ -43,8 +44,13 @@ export const MuseumDetails = ({
       notify('Saved region successfully.')
       setTimeout(() => navigate(`/museum/${museum}`), 15)
     } catch (e) {
-      const error = e as ValidationErrors
-      notify('Following validators failed: ' + error.data.map(e => e.name).join(', '), 'error')
+      if (isBackendValidationError(e)) {
+        notify('Following validators failed: ' + formatValidationErrors(e), 'error')
+      } else if (isBackendMiscError(e)) {
+        notify(e.data.error, 'error')
+      } else {
+        notify('Could not edit item. Unknown error happened.', 'error')
+      }
     }
   }
 
